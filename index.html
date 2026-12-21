@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRYPT | Private Access</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(15, 15, 15, 0.7);
+            --accent-color: #8a2be2; /* Violeta Eléctrico */
+            --accent-glow: rgba(138, 43, 226, 0.5);
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #110a1a 0%, #050505 100%);
+        }
+
+        /* Fondo animado sutil */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.2;
+            z-index: -1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #fff, var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 14px;
+            margin-bottom: 32px;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            margin-left: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .footer-links {
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .footer-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Animación de carga simple */
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card" id="loginCard">
+            <div class="logo">KRYPT</div>
+            <div class="subtitle">Private Access Environment</div>
+            
+            <div class="form-group">
+                <label>Usuario / Email</label>
+                <input type="text" id="loginUser" placeholder="Enter your identity...">
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="loginPass" placeholder="••••••••">
+            </div>
+            
+            <button class="btn" onclick="handleAuth('login')" id="btnLogin">
+                <span id="btnText">ENTRAR</span>
+                <div class="loader" id="loginLoader"></div>
+            </button>
+
+            <div class="footer-links">
+                ¿No tienes cuenta? <a href="#" onclick="toggleAuth()">Regístrate aquí</a>
+            </div>
+        </div>
+
+        <div class="card hidden" id="regCard">
+            <div class="logo">KRYPT</div>
+            <div class="subtitle">Create Your Identity</div>
+            
+            <div class="form-group">
+                <label>Usuario</label>
+                <input type="text" id="regUser" placeholder="Choose a username...">
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="regPass" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>Invite Key</label>
+                <input type="text" id="regKey" placeholder="XXXX-XXXX-XXXX-XXXX">
+            </div>
+            
+            <button class="btn" onclick="handleAuth('reg')" id="btnReg">
+                <span id="regText">REGISTRARSE</span>
+                <div class="loader" id="regLoader"></div>
+            </button>
+
+            <div class="footer-links">
+                ¿Ya tienes cuenta? <a href="#" onclick="toggleAuth()">Inicia sesión</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://tu-api-railway.app"; // Cambiar por la URL real de FastAPI
+
+        function toggleAuth() {
+            document.getElementById('loginCard').classList.toggle('hidden');
+            document.getElementById('regCard').classList.toggle('hidden');
+        }
+
+        async function handleAuth(type) {
+            const isLogin = type === 'login';
+            const user = isLogin ? document.getElementById('loginUser').value : document.getElementById('regUser').value;
+            const pass = isLogin ? document.getElementById('loginPass').value : document.getElementById('regPass').value;
+            const key = isLogin ? null : document.getElementById('regKey').value;
+
+            if(!user || !pass) return alert("Completa todos los campos");
+
+            // UI State
+            const btn = isLogin ? document.getElementById('btnLogin') : document.getElementById('btnReg');
+            const text = isLogin ? document.getElementById('btnText') : document.getElementById('regText');
+            const loader = isLogin ? document.getElementById('loginLoader') : document.getElementById('regLoader');
+
+            text.style.display = 'none';
+            loader.style.display = 'block';
+            btn.disabled = true;
+
+            try {
+                const endpoint = isLogin ? '/auth/login' : '/auth/register';
+                const payload = isLogin ? { username: user, password: pass } : { username: user, password: pass, key: key };
+
+                const response = await fetch(`${API_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert(isLogin ? "Acceso concedido. SID generado." : "Cuenta creada con éxito.");
+                    if(isLogin) {
+                        // Guardar SID en localStorage para que el loader de PS pueda leerlo si es necesario
+                        localStorage.setItem('krypt_sid', data.sid);
+                        window.location.href = "/dashboard"; // Redirigir a dashboard si existe
+                    }
+                } else {
+                    alert(data.detail || "Error en la autenticación");
+                }
+            } catch (e) {
+                alert("Error de conexión con el servidor KRYPT");
+            } finally {
+                text.style.display = 'block';
+                loader.style.display = 'none';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
