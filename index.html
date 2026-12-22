@@ -25,7 +25,6 @@
             overflow: hidden;
         }
 
-        /* FONDO EXÓTICO: Nebulosa Dinámica */
         .exotic-bg {
             position: fixed;
             top: 0;
@@ -66,7 +65,6 @@
             100% { background-position: 0% 50%; }
         }
 
-        /* LANDING - Contenido que desaparece */
         .landing-container {
             display: flex;
             flex-direction: column;
@@ -129,11 +127,10 @@
             transform: translateY(-2px);
         }
 
-        /* PANEL DE AUTENTICACIÓN - El telón */
         .auth-panel {
             position: fixed;
             top: 0;
-            right: -450px; /* Escondido */
+            right: -450px;
             width: 400px;
             height: 100%;
             background: var(--panel-bg);
@@ -274,12 +271,15 @@
     </div>
 
     <script>
-        const API_URL = "https://tu-backend-railway.app"; 
+        // CONFIGURACIÓN CENTRALIZADA
+        const CONFIG = {
+            API_URL: "https://tu-backend-railway.app", // <--- REEMPLAZA ESTO CON TU URL REAL DE RAILWAY
+            LOGIN_ENDPOINT: "/auth/login",
+            REG_ENDPOINT: "/auth/register"
+        };
 
         function openPortal() {
-            // 1. Desaparece la landing inmediatamente
             document.getElementById('landing').classList.add('hidden');
-            // 2. Desliza el panel desde la derecha
             document.getElementById('authPanel').classList.add('active');
         }
 
@@ -296,21 +296,34 @@
         async function handleLogin() {
             const user = document.getElementById('loginUser').value;
             const pass = document.getElementById('loginPass').value;
+            
+            if (!user || !pass) {
+                alert('Por favor, rellena todos los campos');
+                return;
+            }
+
             try {
-                const response = await fetch(`${API_URL}/auth/login`, {
+                const response = await fetch(`${CONFIG.API_URL}${CONFIG.LOGIN_ENDPOINT}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: user, password: pass })
                 });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || `Error del servidor: ${response.status}`);
+                }
+
                 const data = await response.json();
                 if (data.sid) {
                     localStorage.setItem('sid', data.sid);
                     window.location.href = 'dashboard.html';
                 } else {
-                    alert('Credenciales incorrectas');
+                    alert('SID no recibido del servidor');
                 }
             } catch (e) {
-                alert('Error de conexión con el servidor');
+                console.error("Login Error:", e);
+                alert(`Error de conexión: ${e.message}`);
             }
         }
 
@@ -318,12 +331,19 @@
             const key = document.getElementById('regKey').value;
             const user = document.getElementById('regUser').value;
             const pass = document.getElementById('regPass').value;
+
+            if (!key || !user || !pass) {
+                alert('Por favor, rellena todos los campos');
+                return;
+            }
+
             try {
-                const response = await fetch(`${API_URL}/auth/register`, {
+                const response = await fetch(`${CONFIG.API_URL}${CONFIG.REG_ENDPOINT}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ invite_key: key, username: user, password: pass })
                 });
+
                 const data = await response.json();
                 if (response.ok) {
                     alert('Registro exitoso. Ya puedes entrar.');
@@ -332,7 +352,8 @@
                     alert(data.detail || 'Error en el registro');
                 }
             } catch (e) {
-                alert('Error de conexión con el servidor');
+                console.error("Register Error:", e);
+                alert(`Error de conexión: ${e.message}`);
             }
         }
     </script>
