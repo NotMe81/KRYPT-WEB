@@ -207,6 +207,19 @@ function form(button, send, ...fields) {
 
 const input = (label, props) => h("label", {}, label, h("input", { required: true, ...props }));
 
+// Selector usuario / administrador. Guarda el valor en un input oculto que lee el formulario.
+function roleField(isAdmin) {
+  let value = !!isAdmin;
+  const hidden = h("input", { type: "hidden", name: "admin", value: value ? "1" : "" });
+  const usr = h("button", { type: "button" }, "Usuario");
+  const adm = h("button", { type: "button" }, "Administrador");
+  const paint = () => { hidden.value = value ? "1" : ""; usr.setAttribute("aria-pressed", String(!value)); adm.setAttribute("aria-pressed", String(value)); };
+  usr.onclick = () => { value = false; paint(); };
+  adm.onclick = () => { value = true; paint(); };
+  paint();
+  return h("label", {}, "Rol", h("div", { class: "seg" }, usr, adm), hidden);
+}
+
 const daysLeft = (l) => Math.ceil((l.expires_at - Date.now() / 1000) / 86400);
 const daysText = (l) => daysLeft(l) === 1 ? "1 día" : `${daysLeft(l)} días`;
 
@@ -519,11 +532,12 @@ function userDetails(u, post) {
           const value = f["end" + l.product_id];
           if (value && value !== (l.expires_at && day(l.expires_at))) ends[l.product_id] = Math.floor(new Date(value + "T23:59:59").getTime() / 1000);
         }
-        await post("edit", { name: f.name, email: f.email, sid: f.sid, ends });
+        await post("edit", { name: f.name, email: f.email, sid: f.sid, admin: f.admin === "1", ends });
         return `${f.name}: cambios guardados.`;
       }, h("div", { class: "pair" },
         input("Usuario", { name: "name", value: d.name, minlength: 3, maxlength: 20, autocomplete: "off" }),
         input("Email", { name: "email", type: "email", value: d.email, maxlength: 190, autocomplete: "off" }),
+        roleField(d.admin),
         input("SID (vacío = que ponga uno nuevo)", { name: "sid", class: "key", value: d.sid || "", required: false, maxlength: 300, autocomplete: "off", spellcheck: "false" }),
         ...d.licenses.map((l) => input(`${l.product}: fecha de fin`, { name: "end" + l.product_id, type: "date", value: l.expires_at ? day(l.expires_at) : "", required: false })))),
       !u.admin ? h("div", { class: "row" },

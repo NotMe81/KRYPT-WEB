@@ -840,7 +840,8 @@ def admin_user(user_id):
                              WHERE k.used_by = %s ORDER BY k.used_at DESC, k.id DESC""", (user_id,)).fetchall()
         last = db.execute("SELECT ip, agent FROM krytp.sessions WHERE user_id = %s ORDER BY id DESC LIMIT 1",
                           (user_id,)).fetchone() or {}
-    return jsonify(name=u["name"], email=u["email"], sid=u["sid"], licenses=[license_view(x) for x in licenses],
+    return jsonify(name=u["name"], email=u["email"], sid=u["sid"], admin=bool(u["is_admin"]),
+                   licenses=[license_view(x) for x in licenses],
                    created_at=u["created_at"], last_seen=u["last_seen"], app_version=u["app_version"],
                    totp=bool(u["totp"]), verified=bool(u["email_verified"]), ip=last.get("ip"), agent=last.get("agent"),
                    keys=[{"key": make_key(bytes(k["salt"])), "plan": PLANS.get(k["plan"], (k["plan"],))[0],
@@ -852,23 +853,28 @@ def admin_user(user_id):
 def admin_edit(user_id):
     name, email = field_identity()
     sid = field_sid() if field("sid", 300).strip() else None
+    make_admin = bool(g.body.get("admin"))      # cambiar entre usuario y administrador
     ends = g.body.get("ends", {})               # {id del producto: fecha de fin}, solo las que cambian
     if not isinstance(ends, dict) or not all(k.isdecimal() and len(k) < 16 and type(v) is int and 0 < v < 1 << 33
                                              for k, v in ends.items()):
         raise Bad("Esa fecha no es válida.")
     with database() as db:
         old = get_target(db, user_id)
+        if not make_admin and old["is_admin"] and user_id == g.user["id"]:
+            raise Bad("No puedes quitarte a ti mismo el administrador.")
         if db.execute("SELECT id FROM krytp.users WHERE (lower(name) = %s OR email = %s) AND id <> %s",
                       (name.lower(), email, user_id)).fetchone():
             raise Bad("Otro usuario ya tiene ese nombre o email.")
-        db.execute("""UPDATE krytp.users SET name = %s, email = %s, sid = %s,
+        db.execute("""UPDATE krytp.users SET name = %s, email = %s, sid = %s, is_admin = %s,
                           sid_alert = CASE WHEN sid IS NOT DISTINCT FROM %s::text THEN sid_alert END
-                      WHERE id = %s""", (name, email, sid, sid, user_id))
+                      WHERE id = %s""", (name, email, sid, make_admin, sid, user_id))
         for product_id, end in ends.items():
             db.execute("""UPDATE krytp.licenses SET plan = 'custom', expires_at = %s, since = %s
                           WHERE user_id = %s AND product_id = %s""", (end, now(), user_id, int(product_id)))
         changes = [f"{k}: {old[k] or 'nada'} -> {v or 'nada'}" for k, v in
                    (("name", name), ("email", email), ("sid", sid)) if old[k] != v]
+        if bool(old["is_admin"]) != make_admin:
+            changes.append("ahora admin" if make_admin else "ya no es admin")
         if ends:
             changes.append("fecha de fin")
         if changes:
