@@ -1,375 +1,47 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KRYPT Â· Plantilla</title>
-<style>
-  :root{
-    --bg:#060614;--accent:#7c4dff;--accent-2:#b388ff;--glow:rgba(124,77,255,.45);
-    --text:#e8e8f0;--dim:#8a8aa0;--panel:rgba(14,14,26,.92);
-    --card:rgba(255,255,255,.035);--line:rgba(255,255,255,.08);
-    --ok:#5de6a0;--font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{font-family:var(--font);background:var(--bg);color:var(--text);overflow-x:hidden}
-  .bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(130% 90% at 70% 15%,#2a1b5e 0%,#140c33 38%,#060614 72%)}
-  #stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
-
-  /* LANDING */
-  .landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;transition:opacity .5s,transform .5s}
-  .landing.hidden{opacity:0;transform:scale(.96);pointer-events:none;position:fixed;inset:0}
-  .brand-tag{display:flex;align-items:center;gap:10px;color:var(--dim);letter-spacing:4px;font-size:.72rem;text-transform:uppercase;margin-bottom:26px}
-  .mark{border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:#fff;font-weight:800}
-  .brand-tag .mark{width:26px;height:26px;font-size:.9rem}
-  .landing h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:800;line-height:1.05;max-width:900px;letter-spacing:-1px}
-  .landing h1 .hl{background:linear-gradient(120deg,var(--accent-2),#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .landing p.sub{color:var(--dim);max-width:540px;margin:22px 0 38px;font-size:1.05rem;line-height:1.6}
-  .cta{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
-  .btn{padding:13px 30px;border-radius:12px;font-size:.9rem;font-weight:600;cursor:pointer;border:1px solid transparent;transition:.25s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-  .btn-primary{background:var(--accent);color:#fff}
-  .btn-primary:hover{box-shadow:0 0 28px var(--glow);transform:translateY(-2px)}
-  .btn-ghost{background:rgba(255,255,255,.04);color:var(--text);border-color:var(--line)}
-  .btn-ghost:hover{background:rgba(255,255,255,.08)}
-
-  /* AUTH */
-  .auth{position:fixed;top:0;right:-460px;width:420px;max-width:100%;height:100%;background:var(--panel);backdrop-filter:blur(22px);border-left:1px solid var(--line);box-shadow:-30px 0 70px rgba(0,0,0,.6);transition:right .6s cubic-bezier(.16,1,.3,1);z-index:100;padding:54px 38px;display:flex;flex-direction:column;justify-content:center}
-  .auth.active{right:0}
-  .auth .logo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
-  .auth .logo .mark{width:34px;height:34px;border-radius:9px}
-  .auth h2{font-size:1.5rem;font-weight:700;margin-bottom:4px}
-  .auth .lead{color:var(--dim);font-size:.9rem;margin-bottom:28px}
-  .field{margin-bottom:18px;display:flex;flex-direction:column}
-  .field .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-  .field label{font-size:.68rem;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
-  .field .link{font-size:.72rem;color:var(--accent-2);cursor:pointer}
-  .field input{background:#0b0b1a;border:1px solid var(--line);border-radius:10px;padding:13px 14px;color:#fff;font-size:.95rem;outline:none;transition:.2s}
-  .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
-  .auth-btn{width:100%;padding:14px;border:none;border-radius:11px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;margin-top:8px;transition:.25s}
-  .auth-btn:hover{box-shadow:0 0 24px var(--glow)}
-  .switch{margin-top:22px;text-align:center;color:var(--dim);font-size:.85rem;cursor:pointer}
-  .switch b{color:var(--accent-2)}
-  .close-auth{position:absolute;top:20px;right:22px;color:var(--dim);background:none;border:none;font-size:1.4rem;cursor:pointer}
-  .demo-note{margin-top:18px;font-size:.72rem;color:var(--dim);text-align:center;opacity:.8}
-
-  /* DASHBOARD */
-  .app{display:none;min-height:100vh}
-  .app.active{display:flex}
-  .sidebar{width:252px;background:rgba(10,10,22,.6);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 16px;position:sticky;top:0;height:100vh}
-  .sb-logo{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
-  .sb-logo .mark{width:32px;height:32px;border-radius:9px}
-  .sb-logo b{font-size:1.05rem;letter-spacing:1px}
-  .nav-label{font-size:.62rem;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase;margin:16px 8px 8px}
-  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--dim);cursor:pointer;font-size:.92rem;transition:.18s}
-  .nav-item svg{width:18px;height:18px}
-  .nav-item:hover{background:rgba(255,255,255,.05);color:var(--text)}
-  .nav-item.active{background:linear-gradient(135deg,rgba(124,77,255,.25),rgba(124,77,255,.08));color:#fff}
-  .nav-item .pill{margin-left:auto;font-size:.68rem;background:rgba(93,230,160,.15);color:var(--ok);padding:1px 8px;border-radius:20px}
-  .widget{margin:18px 8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-  .widget .wt{display:flex;justify-content:space-between;font-size:.72rem;color:var(--dim);margin-bottom:8px}
-  .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
-  .bar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
-  .widget small{display:block;margin-top:8px;font-size:.68rem;color:var(--dim)}
-  .sb-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
-  .user{display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;border-radius:10px;padding:4px}
-  .user:hover{background:rgba(255,255,255,.04)}
-  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:700;color:#fff}
-  .user small{display:block;color:var(--dim);font-size:.72rem}
-  .logout{width:100%;padding:10px;border-radius:10px;background:rgba(255,80,80,.08);color:#ff8a8a;border:1px solid rgba(255,80,80,.18);cursor:pointer;font-size:.85rem;transition:.2s}
-  .logout:hover{background:rgba(255,80,80,.16)}
-
-  .main{flex:1;padding:30px 40px;max-width:1120px}
-  .crumb{font-size:.8rem;color:var(--dim);margin-bottom:22px}
-  .crumb b{color:var(--text)}
-  .view{display:none;animation:fade .3s}
-  .view.active{display:block}
-  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
-  .head h1{font-size:1.9rem;font-weight:800;margin-bottom:6px}
-  .head h1 .hl{color:var(--accent-2)}
-  .head p{color:var(--dim);margin-bottom:28px}
-  .tag-pill{font-size:.75rem;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--dim)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-  .card .ico{width:40px;height:40px;border-radius:11px;background:rgba(124,77,255,.15);display:grid;place-items:center;margin-bottom:14px;font-size:1.1rem}
-  .card h3{font-size:.9rem;color:var(--dim);font-weight:600;margin-bottom:8px}
-  .card .val{font-size:1.4rem;font-weight:800}
-  .val.ok{color:var(--ok)}
-  .rowitem{display:flex;align-items:center;gap:16px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
-  .rowitem .ricon{width:44px;height:44px;border-radius:11px;background:rgba(124,77,255,.12);display:grid;place-items:center;flex-shrink:0;font-weight:700}
-  .rowitem h4{font-size:1rem;margin-bottom:3px}
-  .rowitem p{color:var(--dim);font-size:.85rem}
-  .rowitem .meta{margin-left:auto;display:flex;align-items:center;gap:18px}
-  .status{font-size:.74rem;padding:4px 12px;border-radius:20px}
-  .status.on{background:rgba(93,230,160,.12);color:var(--ok)}
-  .status.lock{background:rgba(255,255,255,.06);color:var(--dim)}
-  .price{font-weight:700}
-  .mini-btn{padding:9px 18px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;font-size:.82rem;transition:.2s}
-  .mini-btn:hover{background:var(--accent);border-color:var(--accent)}
-  .mini-btn.disabled{opacity:.5;cursor:not-allowed}
-  .ph{color:var(--dim);font-size:.82rem;margin-top:22px;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
-  .tos h3{margin:22px 0 8px;font-size:1rem}
-  .tos p{color:var(--dim);font-size:.9rem;line-height:1.6;margin-bottom:8px}
-  .settings-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
-  .stab{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);cursor:pointer;font-size:.85rem}
-  .stab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .spane{display:none}.spane.active{display:block}
-  .utable{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  .utable th,.utable td{text-align:left;padding:13px 16px;font-size:.88rem;border-bottom:1px solid var(--line)}
-  .utable th{color:var(--dim);font-size:.68rem;letter-spacing:1px;text-transform:uppercase}
-  .utable tr:last-child td{border-bottom:none}
-  .utable select{background:#0b0b1a;border:1px solid var(--line);border-radius:8px;color:#fff;padding:6px 10px;font-size:.82rem}
-  .toggle{cursor:pointer;font-size:.74rem;padding:5px 12px;border-radius:20px;user-select:none}
-  .toggle.on{background:rgba(93,230,160,.12);color:var(--ok)}
-  .toggle.off{background:rgba(255,80,80,.1);color:#ff8a8a}
-  .del{background:none;border:none;color:#ff8a8a;cursor:pointer;font-size:1rem}
-
-  @media(max-width:760px){
-    .app.active{flex-direction:column}
-    .sidebar{width:100%;height:auto;position:static}
-    .main{padding:24px 16px}
-    .auth{width:100%}
-    .rowitem{flex-wrap:wrap}.rowitem .meta{margin-left:0;width:100%;justify-content:space-between}
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRYTP</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/dashboard.js" defer></script>
 </head>
-<body>
-<div class="bg"></div>
-<canvas id="stars"></canvas>
-
-<!-- LANDING -->
-<section class="landing" id="landing">
-  <div class="brand-tag"><span class="mark">K</span> KRYPT</div>
-  <h1>Un <span class="hl">espacio privado</span><br>con todo en su sitio.</h1>
-  <p class="sub">Acceso por invitaciÃ³n y un panel claro para gestionarlo todo. Texto de ejemplo: cÃ¡mbialo por lo que ofrece tu pÃ¡gina.</p>
-  <div class="cta">
-    <button class="btn btn-primary" onclick="openAuth('reg')">Crear cuenta â†’</button>
-    <button class="btn btn-ghost" onclick="openAuth('login')">Acceder al portal</button>
-  </div>
-</section>
-
-<!-- AUTH -->
-<aside class="auth" id="auth">
-  <button class="close-auth" onclick="closeAuth()">Ã—</button>
-  <div class="logo"><span class="mark">K</span> <b>KRYPT</b></div>
-  <div id="loginForm">
-    <h2>Bienvenido de nuevo</h2>
-    <p class="lead">Inicia sesiÃ³n en tu cuenta.</p>
-    <div class="field"><label>Email</label><input type="email" placeholder="nombre@ejemplo.com"></div>
-    <div class="field"><div class="row"><label>ContraseÃ±a</label><span class="link">Â¿Olvidaste tu contraseÃ±a?</span></div><input type="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"></div>
-    <button class="auth-btn" onclick="demoLogin('user')">Entrar</button>
-    <div class="switch" style="margin-top:14px" onclick="demoLogin('admin')">Entrar como <b>administrador</b> (demo)</div>
-    <div class="switch" onclick="toggleForm('reg')">Â¿No tienes cuenta? <b>RegÃstrate</b></div>
-  </div>
-  <div id="regForm" style="display:none">
-    <h2>Crear cuenta</h2>
-    <p class="lead">RegÃstrate con tu email.</p>
-    <div class="field"><label>Usuario</label><input type="text" placeholder="Nombre de usuario"></div>
-    <div class="field"><label>Email</label><input type="email" placeholder="nombre@ejemplo.com"></div>
-    <div class="field"><label>ContraseÃ±a</label><input type="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"></div>
-    <button class="auth-btn" onclick="demoLogin('user')">Crear cuenta</button>
-    <div class="switch" onclick="toggleForm('login')">Â¿Ya tienes cuenta? <b>Inicia sesiÃ³n</b></div>
-  </div>
-  <p class="demo-note">Plantilla de demostraciÃ³n Â· el login aÃºn no estÃ¡ conectado</p>
-</aside>
-
-<!-- DASHBOARD -->
-<div class="app" id="app">
-  <aside class="sidebar">
-    <div class="sb-logo"><span class="mark">K</span> <b>KRYPT</b></div>
-
-    <p class="nav-label">MenÃº principal</p>
-    <div class="nav-item active" data-view="v-dash" data-crumb="Panel">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg> Panel</div>
-    <div class="nav-item" data-view="v-items" data-crumb="Elementos">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Elementos <span class="pill">3</span></div>
-    <div class="nav-item" data-view="v-files" data-crumb="Descargas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg> Descargas</div>
-
-    <p class="nav-label">Soporte</p>
-    <div class="nav-item" data-view="v-help" data-crumb="Ayuda">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3 2.4c-.6.2-1 .8-1 1.6M12 17h.01"/></svg> Ayuda</div>
-    <div class="nav-item" data-view="v-tos" data-crumb="TÃ©rminos">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg> TÃ©rminos</div>
-
-    <p class="nav-label admin-only" style="display:none">AdministraciÃ³n</p>
-    <div class="nav-item admin-only" data-view="v-admin" data-crumb="AdministraciÃ³n" style="display:none">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><circle cx="12" cy="11" r="2"/></svg> AdministraciÃ³n</div>
-
-    <div class="widget">
-      <div class="wt"><span>Espacio usado</span><b>3 / 10</b></div>
-      <div class="bar"><i></i></div>
-      <small>Ejemplo â€” cÃ¡mbialo por tu dato</small>
+<body class="public">
+  <canvas id="waves" aria-hidden="true"></canvas>
+  <main class="hero">
+    <h1>KRYTP</h1>
+    <p class="lead">Acceso solo con key.</p>
+    <div class="actions">
+      <button type="button" id="open">Acceso al portal</button>
+      <a class="button quiet" href="/discord" target="_blank" rel="noreferrer">Unirte al Discord</a>
     </div>
-
-    <div class="sb-foot">
-      <div class="user" onclick="go('v-settings','Ajustes')">
-        <div class="avatar">U</div>
-        <div><b>Usuario</b><small>Miembro</small></div>
-      </div>
-      <button class="logout" onclick="logout()">Cerrar sesiÃ³n</button>
-    </div>
-  </aside>
-
-  <main class="main">
-    <p class="crumb">Panel <b id="crumb">Â· Panel</b></p>
-
-    <!-- PANEL -->
-    <section class="view active" id="v-dash">
-      <div class="head"><div><h1>Hola de nuevo, <span class="hl">Usuario</span></h1><p>Resumen de tu cuenta.</p></div><span class="tag-pill">â˜… Acceso activo</span></div>
-      <div class="grid">
-        <div class="card"><div class="ico">âœ¦</div><h3>Estado</h3><p class="val ok">Activo</p></div>
-        <div class="card"><div class="ico">â—·</div><h3>Miembro desde</h3><p class="val">2026</p></div>
-        <div class="card"><div class="ico">â—†</div><h3>Nivel</h3><p class="val">BÃ¡sico</p></div>
-      </div>
-      <div class="ph">Zona de contenido de ejemplo â€” aquÃ irÃ¡ lo que tÃº decidas.</div>
-    </section>
-
-    <!-- ELEMENTOS -->
-    <section class="view" id="v-items">
-      <div class="head"><div><h1>Elementos</h1><p>Lista de ejemplo. Cambia los nombres por lo tuyo.</p></div><span class="tag-pill">â— Todo en lÃnea</span></div>
-      <div class="rowitem"><div class="ricon">A</div><div><h4>Elemento A</h4><p>DescripciÃ³n de ejemplo</p></div><div class="meta"><span class="status on">En lÃnea</span><span class="price">â€”</span><button class="mini-btn">Ver</button></div></div>
-      <div class="rowitem"><div class="ricon">B</div><div><h4>Elemento B</h4><p>DescripciÃ³n de ejemplo</p></div><div class="meta"><span class="status lock">Solo invitaciÃ³n</span><span class="price">â€”</span><button class="mini-btn disabled">Bloqueado</button></div></div>
-      <div class="rowitem"><div class="ricon">C</div><div><h4>Elemento C</h4><p>DescripciÃ³n de ejemplo</p></div><div class="meta"><span class="status on">En lÃnea</span><span class="price">â€”</span><button class="mini-btn">Ver</button></div></div>
-    </section>
-
-    <!-- DESCARGAS -->
-    <section class="view" id="v-files">
-      <div class="head"><div><h1>Descargas</h1><p>AquÃ aparecerÃ¡n los archivos disponibles para tu cuenta.</p></div></div>
-      <div class="rowitem"><div class="ricon">â†“</div><div><h4>Archivo de ejemplo</h4><p>AÃ±ade aquÃ tus propias descargas</p></div><div class="meta"><span class="status lock">Sin archivos</span><button class="mini-btn disabled">Descargar</button></div></div>
-      <div class="ph">SecciÃ³n vacÃa de plantilla. Pon aquÃ los archivos que quieras ofrecer.</div>
-    </section>
-
-    <!-- AYUDA -->
-    <section class="view" id="v-help">
-      <div class="head"><div><h1>Ayuda</h1><p>Preguntas frecuentes.</p></div></div>
-      <div class="rowitem"><div><h4>Â¿CÃ³mo entro en el portal?</h4><p>Usa tu email y contraseÃ±a en la pantalla de acceso.</p></div></div>
-      <div class="rowitem"><div><h4>OlvidÃ© mi contraseÃ±a</h4><p>PodrÃ¡s recuperarla cuando se conecte el sistema de cuentas.</p></div></div>
-      <div class="rowitem"><div><h4>Â¿CÃ³mo consigo una invitaciÃ³n?</h4><p>Explica aquÃ tu proceso de invitaciones.</p></div></div>
-    </section>
-
-    <!-- TERMINOS -->
-    <section class="view tos" id="v-tos">
-      <div class="head"><div><h1>TÃ©rminos</h1><p>Revisa las condiciones de uso.</p></div><span class="tag-pill">Ãšltima actualizaciÃ³n: â€”</span></div>
-      <h3>1. Uso del servicio</h3>
-      <p>Texto de ejemplo. Escribe aquÃ tus propias condiciones de uso.</p>
-      <h3>2. Cuenta y seguridad</h3>
-      <p>Texto de ejemplo. Describe cÃ³mo se gestionan las cuentas y la seguridad.</p>
-      <h3>3. Contenido</h3>
-      <p>Texto de ejemplo. AÃ±ade tus clÃ¡usulas aquÃ.</p>
-    </section>
-
-    <!-- AJUSTES -->
-    <section class="view" id="v-settings">
-      <div class="head"><div><h1>Ajustes de la cuenta</h1><p>Gestiona tu perfil, tu seguridad y tus sesiones.</p></div></div>
-      <div class="settings-tabs">
-        <div class="stab active" data-pane="p-profile">Perfil</div>
-        <div class="stab" data-pane="p-sec">Seguridad</div>
-        <div class="stab" data-pane="p-sessions">Sesiones</div>
-      </div>
-      <div class="spane active" id="p-profile">
-        <div class="grid">
-          <div class="card"><h3>Usuario</h3><p class="val" style="font-size:1.1rem">usuario_demo</p></div>
-          <div class="card"><h3>Email</h3><p class="val" style="font-size:1.1rem">demo@ejemplo.com</p></div>
-        </div>
-      </div>
-      <div class="spane" id="p-sec">
-        <div class="rowitem"><div><h4>ContraseÃ±a</h4><p>CÃ¡mbiala periÃ³dicamente.</p></div><div class="meta"><button class="mini-btn">Cambiar</button></div></div>
-        <div class="rowitem"><div><h4>VerificaciÃ³n en dos pasos</h4><p>AÃ±ade una capa extra de seguridad.</p></div><div class="meta"><span class="status lock">Desactivada</span><button class="mini-btn">Activar</button></div></div>
-      </div>
-      <div class="spane" id="p-sessions">
-        <div class="rowitem"><div class="ricon">â–£</div><div><h4>Este dispositivo</h4><p>SesiÃ³n actual Â· activa ahora</p></div><div class="meta"><span class="status on">Activa</span></div></div>
-        <div class="ph">AquÃ se listarÃ¡n los dispositivos con sesiÃ³n iniciada.</div>
-      </div>
-    </section>
-
-    <!-- ADMINISTRACIÃ“N -->
-    <section class="view" id="v-admin">
-      <div class="head"><div><h1>AdministraciÃ³n</h1><p>Gestiona usuarios, roles y accesos.</p></div><button class="mini-btn" onclick="addUser()">+ AÃ±adir usuario</button></div>
-      <table class="utable"><thead><tr><th>Usuario</th><th>Email</th><th>Rol</th><th>Acceso</th><th></th></tr></thead><tbody id="utbody"></tbody></table>
-      <div class="ph">Demo: los cambios de rol y acceso son solo visuales hasta conectar el backend.</div>
-
-      <div class="head" style="margin-top:34px"><div><h2 style="font-size:1.3rem;font-weight:800;margin-bottom:6px">Keys</h2><p>Genera keys de acceso para tu programa.</p></div><button class="mini-btn" onclick="genKey()">+ Generar key</button></div>
-      <table class="utable"><thead><tr><th>Key</th><th>Estado</th><th></th></tr></thead><tbody id="ktbody"></tbody></table>
-      <div class="ph">Demo: las keys se generan en el navegador y aÃºn no se guardan.</div>
-    </section>
+    <noscript><p class="msg bad">Activa JavaScript para entrar.</p></noscript>
   </main>
-</div>
 
-<script>
-  const cv=document.getElementById('stars'),ctx=cv.getContext('2d');let st=[];
-  function size(){cv.width=innerWidth;cv.height=innerHeight;st=Array.from({length:140},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.3,a:Math.random()}));}
-  function draw(){ctx.clearRect(0,0,cv.width,cv.height);for(const s of st){s.a+=(Math.random()-.5)*.05;s.a=Math.max(.1,Math.min(1,s.a));ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();}requestAnimationFrame(draw);}
-  size();draw();addEventListener('resize',size);
-
-  function openAuth(m){document.getElementById('landing').classList.add('hidden');document.getElementById('auth').classList.add('active');toggleForm(m);}
-  function closeAuth(){document.getElementById('auth').classList.remove('active');document.getElementById('landing').classList.remove('hidden');}
-  function toggleForm(m){document.getElementById('loginForm').style.display=m==='reg'?'none':'block';document.getElementById('regForm').style.display=m==='reg'?'block':'none';}
-  let currentRole='user';
-  function demoLogin(role){
-    currentRole=role||'user';
-    document.getElementById('auth').classList.remove('active');
-    document.getElementById('landing').classList.add('hidden');
-    document.getElementById('app').classList.add('active');
-    document.querySelectorAll('.admin-only').forEach(el=>el.style.display=currentRole==='admin'?'':'none');
-    renderUsers();renderKeys();
-  }
-  function logout(){document.getElementById('app').classList.remove('active');document.getElementById('landing').classList.remove('hidden');}
-
-  let users=[
-    {u:'usuario_demo',e:'demo@ejemplo.com',role:'Usuario',access:true},
-    {u:'admin_demo',e:'admin@ejemplo.com',role:'Admin',access:true},
-    {u:'invitado',e:'invitado@ejemplo.com',role:'Usuario',access:false}
-  ];
-  function renderUsers(){
-    const tb=document.getElementById('utbody');if(!tb)return;tb.innerHTML='';
-    users.forEach((us,i)=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML='<td>'+us.u+'</td><td>'+us.e+'</td>'+
-        '<td><select onchange="setRole('+i+',this.value)"><option'+(us.role==='Usuario'?' selected':'')+'>Usuario</option><option'+(us.role==='Admin'?' selected':'')+'>Admin</option></select></td>'+
-        '<td><span class="toggle '+(us.access?'on':'off')+'" onclick="toggleAccess('+i+')">'+(us.access?'Con acceso':'Sin acceso')+'</span></td>'+
-        '<td><button class="del" title="Eliminar" onclick="delUser('+i+')">âœ•</button></td>';
-      tb.appendChild(tr);
-    });
-  }
-  function setRole(i,v){users[i].role=v;}
-  function toggleAccess(i){users[i].access=!users[i].access;renderUsers();}
-  function delUser(i){users.splice(i,1);renderUsers();}
-  function addUser(){const n=prompt('Nombre del nuevo usuario');if(n){users.push({u:n,e:n.toLowerCase().replace(/\s+/g,'')+'@ejemplo.com',role:'Usuario',access:true});renderUsers();}}
-
-  let keys=[];
-  function randKey(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out=[];for(let g=0;g<4;g++){let s='';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];out.push(s);}return out.join('-');}
-  function genKey(){keys.unshift({key:randKey(),used:false});renderKeys();}
-  function renderKeys(){
-    const tb=document.getElementById('ktbody');if(!tb)return;tb.innerHTML='';
-    if(!keys.length){tb.innerHTML='<tr><td colspan="3" style="color:var(--dim)">AÃºn no hay keys. Pulsa â€œGenerar keyâ€.</td></tr>';return;}
-    keys.forEach((k,i)=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML='<td style="font-family:monospace;letter-spacing:1px">'+k.key+'</td>'+
-        '<td><span class="toggle '+(k.used?'off':'on')+'">'+(k.used?'Usada':'Sin usar')+'</span></td>'+
-        '<td><button class="mini-btn" onclick="copyKey(\''+k.key+'\')">Copiar</button> <button class="del" title="Eliminar" onclick="delKey('+i+')">âœ•</button></td>';
-      tb.appendChild(tr);
-    });
-  }
-  function copyKey(k){if(navigator.clipboard)navigator.clipboard.writeText(k);}
-  function delKey(i){keys.splice(i,1);renderKeys();}
-  function go(view,crumb){
-    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
-    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));
-    document.getElementById('crumb').textContent='Â· '+crumb;
-  }
-  document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=>{
-    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
-    n.classList.add('active');
-    go(n.dataset.view,n.dataset.crumb);
-    n.classList.add('active');
-  }));
-  document.querySelectorAll('.stab').forEach(t=>t.addEventListener('click',()=>{
-    document.querySelectorAll('.stab').forEach(i=>i.classList.remove('active'));
-    t.classList.add('active');
-    document.querySelectorAll('.spane').forEach(p=>p.classList.toggle('active',p.id===t.dataset.pane));
-  }));
-</script>
+  <dialog id="access" class="access" aria-label="Acceso al portal">
+    <header><span class="brand"><span class="mark" aria-hidden="true">K</span>KRYTP</span><button type="button" class="quiet" id="close">Cerrar</button></header>
+    <div class="switch">
+      <button type="button" data-form="login" aria-pressed="true">Iniciar sesión</button>
+      <button type="button" data-form="register" aria-pressed="false">Crear cuenta</button>
+    </div>
+    <p class="msg bad" id="error" role="alert" hidden></p>
+    <form id="login" class="stack" data-api="/api/login">
+      <label>Usuario<input name="name" required maxlength="40" autocomplete="username" autocapitalize="none" autofocus></label>
+      <label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
+      <label id="code-field" hidden>Código de 6 dígitos<input name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label>
+      <button>Iniciar sesión</button>
+      <small>¿Has olvidado la contraseña? Pide una nueva en el Discord.</small>
+    </form>
+    <form id="register" class="stack" data-api="/api/register" hidden>
+      <label>Key<input name="key" class="key" required maxlength="64" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"></label>
+      <label>SID<input name="sid" class="key" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="S-1-5-21-..."></label>
+      <small>Abre cmd, escribe <code>whoami /user</code> y copia el SID.</small>
+      <label>Usuario<input name="name" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_\-]+" title="Letras, números, guiones y guiones bajos" autocomplete="username" autocapitalize="none"></label>
+      <label>Email<input name="email" type="email" required maxlength="190" autocomplete="email"></label>
+      <label>Contraseña (10 caracteres o más)<input name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password"></label>
+      <button>Crear cuenta</button>
+    </form>
+  </dialog>
 </body>
 </html>
