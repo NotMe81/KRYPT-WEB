@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project KRYPT | Private Access</title>
+    <title>Project KRYPT | Portal</title>
     <style>
         :root {
-            --bg-dark: #050508;
-            --accent-violet: #bc13fe;
-            --text-main: #ffffff;
-            --text-dim: #a0a0a0;
-            --glass: rgba(10, 10, 15, 0.85);
+            --bg-color: #0a0a0c;
+            --accent-color: #bc13fe;
+            --accent-glow: rgba(188, 19, 254, 0.5);
+            --text-main: #e0e0e0;
+            --text-dim: #888;
+            --panel-bg: rgba(15, 15, 20, 0.95);
         }
 
         body, html {
@@ -18,283 +19,292 @@
             padding: 0;
             width: 100%;
             height: 100%;
-            overflow: hidden;
-            background-color: var(--bg-dark);
-            font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
             color: var(--text-main);
+            overflow: hidden;
         }
 
-        /* Fondo Espacial */
-        .space-bg {
+        /* Fondo Cinemático */
+        .hero-bg {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: radial-gradient(circle at center, #1a0b2e 0%, #050508 100%);
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0c 100%);
             z-index: -1;
         }
+
         .stars {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: transparent url('https://s3-us-west-2.amazonaws.com/s.cdpn.io/123163/stars.png') repeat;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png'); 
             opacity: 0.4;
-            animation: move-stars 100s linear infinite;
+            animation: drift 60s linear infinite;
         }
-        @keyframes move-stars {
+
+        @keyframes drift {
             from { background-position: 0 0; }
-            to { background-position: -10000px 5000px; }
+            to { background-position: 1000px 1000px; }
         }
 
-        .main-wrapper {
-            display: flex;
-            width: 100%;
-            height: 100vh;
-            position: relative;
-        }
-
-        /* Solo Texto y Botones */
-        .hero-section {
-            flex: 1;
+        /* Landing Content */
+        .landing-container {
             display: flex;
             flex-direction: column;
+            align-items: center;
             justify-content: center;
-            padding-left: 8%;
-            z-index: 1;
-            cursor: pointer;
+            height: 100vh;
+            text-align: center;
+            transition: opacity 0.5s ease;
         }
 
-        .hero-section h1 {
-            font-size: 3.5rem;
-            font-weight: 700;
+        .landing-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 200;
+            letter-spacing: 8px;
             margin-bottom: 1rem;
-            letter-spacing: -1px;
-            line-height: 1.1;
+            text-transform: uppercase;
         }
 
-        .hero-section p {
-            font-size: 1.1rem;
+        .subtitle {
             color: var(--text-dim);
-            max-width: 500px;
-            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+            max-width: 600px;
             line-height: 1.6;
         }
 
         .btn-group {
             display: flex;
-            gap: 15px;
+            gap: 20px;
         }
 
-        .btn-main {
-            padding: 12px 24px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            border-radius: 4px;
+        .btn {
+            padding: 12px 30px;
+            border: 1px solid var(--accent-color);
+            background: transparent;
+            color: white;
             cursor: pointer;
-            transition: 0.3s;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
             text-decoration: none;
             display: inline-block;
         }
-        .btn-primary {
-            background: var(--accent-violet);
-            color: white;
-            border: none;
-        }
-        .btn-primary:hover {
-            box-shadow: 0 0 20px rgba(188, 19, 254, 0.5);
-            transform: translateY(-2px);
-        }
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-        }
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.2);
+
+        .btn:hover {
+            background: var(--accent-color);
+            box-shadow: 0 0 20px var(--accent-glow);
         }
 
-        /* EFECTO CORTINA DERECHA */
+        /* Panel de Autenticación (El Telón) */
         .auth-panel {
-            position: absolute;
-            right: -450px; /* Totalmente escondido */
+            position: fixed;
             top: 0;
+            right: -450px; /* Escondido a la derecha */
             width: 400px;
-            height: 100vh;
-            background: var(--glass);
-            backdrop-filter: blur(30px);
-            border-left: 1px solid var(--accent-violet);
+            height: 100%;
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border-left: 2px solid var(--accent-color);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.8), -2px 0 15px var(--accent-glow);
+            transition: right 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            padding: 0 40px;
+            padding: 40px;
             box-sizing: border-box;
-            z-index: 10;
-            transition: right 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
         }
 
         .auth-panel.active {
-            right: 0; /* Desliza hacia adentro */
-            animation: panel-glow 0.8s ease-out;
+            right: 0;
         }
 
-        @keyframes panel-glow {
-            0% { box-shadow: -20px 0 0px rgba(188, 19, 254, 0); }
-            50% { box-shadow: -30px 0 60px rgba(188, 19, 254, 0.6); }
-            100% { box-shadow: -10px 0 20px rgba(188, 19, 254, 0.3); }
+        .auth-panel h2 {
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
         }
 
-        .auth-box h2 {
-            font-size: 1.8rem;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
         }
 
-        .auth-box p {
+        .form-group label {
+            font-size: 0.8rem;
             color: var(--text-dim);
-            font-size: 0.9rem;
-            margin-bottom: 2rem;
+            margin-bottom: 5px;
         }
 
-        .input-field {
-            width: 100%;
+        .form-group input {
+            background: #111;
+            border: 1px solid #333;
             padding: 12px;
-            margin-bottom: 15px;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.1);
             color: white;
-            border-radius: 4px;
-            box-sizing: border-box;
-            font-size: 0.9rem;
-        }
-        .input-field:focus {
             outline: none;
-            border-color: var(--accent-violet);
+            transition: border 0.3s;
         }
 
-        .btn-auth {
+        .form-group input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 5px var(--accent-glow);
+        }
+
+        .auth-btn {
             width: 100%;
             padding: 12px;
-            background: white;
-            color: black;
+            background: var(--accent-color);
             border: none;
-            font-weight: bold;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: 0.3s;
-            margin-top: 10px;
-        }
-        .btn-auth:hover {
-            background: var(--accent-violet);
             color: white;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 20px;
         }
 
-        .toggle-link {
-            text-align: center;
+        .auth-btn:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .switch-auth {
             margin-top: 20px;
+            text-align: center;
             font-size: 0.8rem;
             color: var(--text-dim);
             cursor: pointer;
         }
-        .toggle-link:hover { color: var(--accent-violet); }
-        .hidden { display: none; }
+
+        .switch-auth span {
+            color: var(--accent-color);
+        }
     </style>
 </head>
-<body onclick="closeAuth()">
+<body>
 
-    <div class="space-bg">
+    <div class="hero-bg">
         <div class="stars"></div>
     </div>
 
-    <div class="main-wrapper">
-        <section class="hero-section">
-            <h1>Project KRYPT<br>Private Access</h1>
-            <p>Desarrollando espacios de juego controlados, eliminando el ruido y enfocándonos en la eficiencia del sistema.</p>
-            <div class="btn-group">
-                <a href="https://discord.gg/tu-link" target="_blank" class="btn-main btn-primary">Join Discord</a>
-                <a href="#" class="btn-main btn-secondary" onclick="event.stopPropagation(); openAuth();">Acceso Portal</a>
-            </div>
-        </section>
+    <div class="landing-container" id="landing">
+        <h1>Project KRYPT</h1>
+        <p class="subtitle">Acceso restringido al sistema de payloads. <br>Solo usuarios autorizados vía llave de invitación.</p>
+        <div class="btn-group">
+            <a href="https://discord.gg/tu-invitacion" target="_blank" class="btn">Join Discord</a>
+            <button class="btn" onclick="openPortal()">Acceso Portal</button>
+        </div>
+    </div>
 
-        <aside class="auth-panel" id="auth-panel" onclick="event.stopPropagation()">
-            <div id="login-form" class="auth-box">
-                <h2>Welcome Back</h2>
-                <p>Introduce tus credenciales para acceder.</p>
-                <input type="text" id="login-user" class="input-field" placeholder="Username">
-                <input type="password" id="login-pass" class="input-field" placeholder="Password">
-                <button class="btn-auth" onclick="handleLogin()">Enter System</button>
-                <div class="toggle-link" onclick="toggleAuth()">¿No tienes acceso? Regístrate</div>
+    <div class="auth-panel" id="authPanel">
+        <div id="loginForm">
+            <h2>WELCOME BACK</h2>
+            <div class="form-group">
+                <label>USUARIO</label>
+                <input type="text" id="loginUser" placeholder="Username">
             </div>
+            <div class="form-group">
+                <label>CONTRASEÑA</label>
+                <input type="password" id="loginPass" placeholder="••••••••">
+            </div>
+            <button class="auth-btn" onclick="handleLogin()">Ingresar</button>
+            <div class="switch-auth" onclick="toggleAuth('reg')">¿No tienes cuenta? <span>Regístrate</span></div>
+        </div>
 
-            <div id="reg-form" class="auth-box hidden">
-                <h2>Get Access</h2>
-                <p>Necesitas una llave de invitación válida.</p>
-                <input type="text" id="reg-user" class="input-field" placeholder="Username">
-                <input type="password" id="reg-pass" class="input-field" placeholder="Password">
-                <input type="text" id="reg-key" class="input-field" placeholder="Invite Key">
-                <button class="btn-auth" onclick="handleRegister()">Request Access</button>
-                <div class="toggle-link" onclick="toggleAuth()">¿Ya tienes cuenta? Logueate</div>
+        <div id="regForm" style="display: none;">
+            <h2>REGISTRO</h2>
+            <div class="form-group">
+                <label>LLAVE DE INVITACIÓN</label>
+                <input type="text" id="regKey" placeholder="XXXX-XXXX-XXXX">
             </div>
-        </aside>
+            <div class="form-group">
+                <label>USUARIO</label>
+                <input type="text" id="regUser" placeholder="Username">
+            </div>
+            <div class="form-group">
+                <label>CONTRASEÑA</label>
+                <input type="password" id="regPass" placeholder="••••••••">
+            </div>
+            <button class="auth-btn" onclick="handleRegister()">Crear Cuenta</button>
+            <div class="switch-auth" onclick="toggleAuth('login')">Ya tengo cuenta <span>Login</span></div>
+        </div>
     </div>
 
     <script>
-        const API_BASE = "https://tu-backend-railway.app"; // REEMPLAZAR CON TU URL REAL
+        const API_URL = "https://tu-backend-railway.app"; // Sustituir por tu URL real
 
-        function openAuth() {
-            document.getElementById('auth-panel').classList.add('active');
+        function openPortal() {
+            document.getElementById('landing').classList.add('hidden');
+            document.getElementById('authPanel').classList.add('active');
         }
 
-        function closeAuth() {
-            document.getElementById('auth-panel').classList.remove('active');
-        }
-
-        function toggleAuth() {
-            document.getElementById('login-form').classList.toggle('hidden');
-            document.getElementById('reg-form').classList.toggle('hidden');
+        function toggleAuth(mode) {
+            if (mode === 'reg') {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('regForm').style.display = 'block';
+            } else {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('regForm').style.display = 'none';
+            }
         }
 
         async function handleLogin() {
-            const user = document.getElementById('login-user').value;
-            const pass = document.getElementById('login-pass').value;
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+
             try {
-                const res = await fetch(`${API_BASE}/auth/login`, {
+                const response = await fetch(`${API_URL}/auth/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: user, password: pass })
                 });
-                const data = await res.json();
-                if (res.ok) {
-                    localStorage.setItem('krypt_sid', data.sid);
+                const data = await response.json();
+                if (data.sid) {
+                    localStorage.setItem('sid', data.sid);
                     window.location.href = 'dashboard.html';
                 } else {
-                    alert(data.detail || "Error de acceso");
+                    alert('Credenciales incorrectas');
                 }
-            } catch (e) { alert("Error de conexión con el servidor"); }
+            } catch (e) {
+                alert('Error de conexión con el servidor');
+            }
         }
 
         async function handleRegister() {
-            const user = document.getElementById('reg-user').value;
-            const pass = document.getElementById('reg-pass').value;
-            const key = document.getElementById('reg-key').value;
+            const key = document.getElementById('regKey').value;
+            const user = document.getElementById('regUser').value;
+            const pass = document.getElementById('regPass').value;
+
             try {
-                const res = await fetch(`${API_BASE}/auth/register`, {
+                const response = await fetch(`${API_URL}/auth/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: user, password: pass, invite_key: key })
+                    body: JSON.stringify({ invite_key: key, username: user, password: pass })
                 });
-                if (res.ok) {
-                    alert("Cuenta creada. Ahora puedes loguearte.");
-                    toggleAuth();
+                const data = await response.json();
+                if (response.ok) {
+                    alert('Registro exitoso. Ya puedes entrar.');
+                    toggleAuth('login');
                 } else {
-                    const data = await res.json();
-                    alert(data.detail || "Error en el registro");
+                    alert(data.detail || 'Error en el registro');
                 }
-            } catch (e) { alert("Error de conexión con el servidor"); }
+            } catch (e) {
+                alert('Error de conexión con el servidor');
+            }
         }
     </script>
 </body>
