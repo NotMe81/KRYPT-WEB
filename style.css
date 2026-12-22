@@ -251,18 +251,20 @@ form + .item, .stats + .item { border-top: 1px solid var(--line); }
 }
 @media (max-width: 860px) {
   .panel { display: block; }
-  .panel aside { position: static; height: auto; padding: 1.4rem 1rem .75rem; border-right: 0; border-bottom: 1px solid var(--line); }
-  .panel aside nav, #admin-nav { flex-direction: row; flex-wrap: wrap; }
-  .panel aside .brand { padding-bottom: .75rem; }
+  .panel aside { position: static; height: auto; padding: 1.5rem 1.15rem 1.1rem; border-right: 0; border-bottom: 1px solid var(--line); }
+  .panel aside .brand { padding-bottom: 1.15rem; }
   .group { display: none; }
-  .panel aside nav a { padding: .45rem .65rem; gap: .45rem; }
-  .panel aside > nav { overflow: visible; }
-  .me { margin: .75rem -1rem -.75rem; }
+  .panel aside > nav { overflow: visible; margin: 0; padding: 0; flex-direction: row; flex-wrap: wrap; gap: .5rem .55rem; }
+  .panel aside nav a { padding: .55rem .8rem; gap: .55rem; border-radius: 10px; background: #150f28; }
+  .panel aside nav a:hover { background: #1f1838; }
   .panel aside nav [aria-current]::before { display: none; }
-  .panel aside nav a { padding: .45rem .65rem; }
+  #admin-nav { display: flex; flex-direction: row; flex-wrap: wrap; gap: .5rem .55rem; width: 100%; margin-top: .85rem; padding-top: .95rem; border-top: 1px solid var(--line); }
+  .me { margin: 1.1rem -1.15rem -1.1rem; padding: 1.05rem 1.15rem; }
   .menu { bottom: auto; top: calc(100% + .35rem); }
-  .panel > main { padding-block: 1.75rem; }
+  .panel > main { padding-top: 2.25rem; padding-bottom: 2rem; }
   .box > header, .item { flex-wrap: wrap; }
+  .lang { background: #140f22f2; box-shadow: 0 8px 22px #000b; }
+  .lang--bottom { bottom: 12px; right: 12px; }
 }
 @media (max-width: 600px) {
   dl, .more dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; padding: .75rem 1.1rem; }
