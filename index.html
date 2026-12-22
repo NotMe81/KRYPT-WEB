@@ -37,7 +37,6 @@
             background: radial-gradient(circle at center, #110a1a 0%, #050505 100%);
         }
 
-        /* Fondo animado sutil */
         body::before {
             content: "";
             position: absolute;
@@ -168,7 +167,6 @@
             display: none;
         }
 
-        /* Animación de carga simple */
         .loader {
             display: none;
             width: 20px;
@@ -240,7 +238,8 @@
     </div>
 
     <script>
-        const API_URL = "krypt-backend-production.up.railway.app"; // Cambiar por la URL real de FastAPI
+        // CORRECCIÓN: Se añade el protocolo https:// para evitar errores de host local
+        const API_URL = "https://krypt-backend-production.up.railway.app"; 
 
         function toggleAuth() {
             document.getElementById('loginCard').classList.toggle('hidden');
@@ -255,7 +254,6 @@
 
             if(!user || !pass) return alert("Completa todos los campos");
 
-            // UI State
             const btn = isLogin ? document.getElementById('btnLogin') : document.getElementById('btnReg');
             const text = isLogin ? document.getElementById('btnText') : document.getElementById('regText');
             const loader = isLogin ? document.getElementById('loginLoader') : document.getElementById('regLoader');
@@ -279,15 +277,18 @@
                 if (response.ok) {
                     alert(isLogin ? "Acceso concedido. SID generado." : "Cuenta creada con éxito.");
                     if(isLogin) {
-                        // Guardar SID en localStorage para que el loader de PS pueda leerlo si es necesario
                         localStorage.setItem('krypt_sid', data.sid);
-                        window.location.href = "/dashboard"; // Redirigir a dashboard si existe
+                        // Redirigir a dashboard si existe, si no, se queda en la página
+                        if(window.location.pathname === "/") {
+                           alert("SID: " + data.sid + "\nCopia este SID en el Loader.");
+                        }
                     }
                 } else {
                     alert(data.detail || "Error en la autenticación");
                 }
             } catch (e) {
-                alert("Error de conexión con el servidor KRYPT");
+                console.error(e);
+                alert("Error de conexión con el servidor KRYPT. Verifica que el backend esté activo.");
             } finally {
                 text.style.display = 'block';
                 loader.style.display = 'none';
