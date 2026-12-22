@@ -1141,4 +1141,6 @@ def setup() -> None:
 if __name__ == "__main__" and sys.argv[1:] == ["pubkey"]:
     print(SIGNING_KEY.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex())
 else:
-    setup()... (Tiempo restante: 1 KB)
+    setup()
+    if __name__ == "__main__":
+        app.run("127.0.0.1", int(os.environ.get("PORT", "8000")))

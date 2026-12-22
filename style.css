@@ -106,7 +106,7 @@ article h2 { margin: 0 0 .35rem; }
 article p, details p { margin: .35rem 0 0; color: #d9d0ef; max-width: 44rem; }
 summary { cursor: pointer; font-weight: 600; }
 
-/* ondas: siempre detrÃ¡s del contenido */
+/* ondas: siempre detrás del contenido */
 #waves { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .15; }
 .public #waves { opacity: .34; }
 .hero h1, .hero .lead { text-shadow: 0 0 6px var(--bg), 0 0 14px var(--bg), 0 0 14px var(--bg); }
