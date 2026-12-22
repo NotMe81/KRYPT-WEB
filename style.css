@@ -264,7 +264,6 @@ form + .item, .stats + .item { border-top: 1px solid var(--line); }
   .panel > main { padding-block: 1.75rem; }
   .box > header, .item { flex-wrap: wrap; }
 }
-@media (max-width: 700px) { #mascot, #swing { display: none; } }
 @media (max-width: 600px) {
   dl, .more dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; padding: .75rem 1.1rem; }
   .more dl { padding: .4rem 0; }
