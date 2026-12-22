@@ -993,7 +993,7 @@ def product_fields() -> tuple[str, str]:
     name = field("name", 60).strip()
     if not name:
         raise Bad("Pon el nombre del producto.")
-    return name, field("text", 300).strip()
+    return name, field("text", 50000).strip()
 
 
 def add_product(db, name: str, text: str = "") -> int:
@@ -1065,12 +1065,27 @@ def admin_delete_product(product_id):
 @app.post("/api/admin/changelog")
 @need_admin
 def admin_add_change():
-    version, text = field("version", 40).strip(), field("text", 5000).strip()
+    version, text = field("version", 120).strip(), field("text", 50000).strip()
     if not version or not text:
         raise Bad("Rellena la versión y los cambios.")
     with database() as db:
         db.execute("INSERT INTO krytp.changelog (at, version, text) VALUES (%s, %s, %s)", (now(), version, text))
         audit(db, f"publica la novedad {version}")
+    return jsonify(ok=True)
+
+
+@app.post("/api/admin/changelog/<int:change_id>/edit")
+@need_admin
+def admin_edit_change(change_id):
+    version, text = field("version", 120).strip(), field("text", 50000).strip()
+    if not version or not text:
+        raise Bad("Rellena la versión y los cambios.")
+    with database() as db:
+        row = db.execute("UPDATE krytp.changelog SET version = %s, text = %s WHERE id = %s RETURNING id",
+                         (version, text, change_id)).fetchone()
+        if not row:
+            abort(404)
+        audit(db, f"edita la novedad {version}")
     return jsonify(ok=True)
 
 

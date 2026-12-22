@@ -337,7 +337,7 @@ function profileBox() {
 
 const productForm = (button, p, send) => form(button, send, h("div", { class: "pair" },
   input("Nombre", { name: "name", maxlength: 60, value: p.name }),
-  input("Descripción corta", { name: "text", maxlength: 300, value: p.text, required: false })));
+  h("label", {}, "Descripción", h("textarea", { name: "text", rows: 3, maxlength: 50000 }, p.text || ""))));
 
 function productRow(p) {
   const url = `/api/admin/products/${p.id}`;
@@ -391,14 +391,24 @@ const views = {
     return [
       me.admin && box("Publicar novedad", "La verán todos los usuarios.", null, form("Publicar",
         async (d) => { await api("/api/admin/changelog", d); return "Novedad publicada."; },
-        input("Versión", { name: "version", maxlength: 40, placeholder: "1.2.0" }),
-        h("label", {}, "Cambios, uno por línea", h("textarea", { name: "text", required: true, rows: 5, maxlength: 5000 })))),
-      ...changes.map((c) => box(c.version, date(c.at),
-        me.admin && action("Borrar", "danger", async () => {
-          if (!confirm(`¿Borrar la novedad ${c.version}?`)) return;
-          await api(`/api/admin/changelog/${c.id}/delete`, {});
-          return "Novedad borrada.";
-        }), h("ul", { class: "steps" }, c.text.split("\n").filter((l) => l.trim()).map((l) => h("li", {}, l.trim()))))),
+        input("Versión", { name: "version", maxlength: 120, placeholder: "1.2.0" }),
+        h("label", {}, "Cambios, uno por línea", h("textarea", { name: "text", required: true, rows: 6, maxlength: 50000 })))),
+      ...changes.map((c) => {
+        const list = h("ul", { class: "steps" }, c.text.split("\n").filter((l) => l.trim()).map((l) => h("li", {}, l.trim())));
+        if (!me.admin) return box(c.version, date(c.at), null, list);
+        const edit = form("Guardar cambios", async (d) => { await api(`/api/admin/changelog/${c.id}/edit`, d); return "Novedad actualizada."; },
+          input("Versión", { name: "version", value: c.version, maxlength: 120 }),
+          h("label", {}, "Cambios, uno por línea", h("textarea", { name: "text", required: true, rows: 6, maxlength: 50000 }, c.text)));
+        edit.hidden = true;
+        const side = h("div", { class: "plans" },
+          action("Editar", "quiet", () => { edit.hidden = !edit.hidden; }),
+          action("Borrar", "danger", async () => {
+            if (!confirm(`¿Borrar la novedad ${c.version}?`)) return;
+            await api(`/api/admin/changelog/${c.id}/delete`, {});
+            return "Novedad borrada.";
+          }));
+        return box(c.version, date(c.at), side, list, edit);
+      }),
       !changes.length && h("section", { class: "box" }, item("Todavía no hay novedades.")),
     ].filter(Boolean);
   } },
