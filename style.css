@@ -264,6 +264,20 @@ form + .item, .stats + .item { border-top: 1px solid var(--line); }
   .panel > main { padding-block: 1.75rem; }
   .box > header, .item { flex-wrap: wrap; }
 }
+@media (max-width: 700px) { #mascot, #swing { display: none; } }
+@media (max-width: 600px) {
+  dl, .more dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; padding: .75rem 1.1rem; }
+  .more dl { padding: .4rem 0; }
+  dl dt { margin-top: .6rem; color: var(--soft); }
+  dl dt:first-child, .more dl dt:first-child { margin-top: 0; }
+  .more dl dt { margin-top: .5rem; }
+  .lines > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .box > header, .item, .profile, .stats, .user, .pair, .stats + .pair { padding-left: 1.1rem; padding-right: 1.1rem; }
+  .steps { padding-left: 2.2rem; padding-right: 1.1rem; }
+  .hero { padding: 2.5rem 1.1rem; }
+  .lang--bottom { bottom: 10px; right: 10px; }
+  .lang button { padding: 3px 7px; font-size: .78rem; }
+}
 
 /* fuentes incrustadas: Tektur y JetBrains Mono, licencia SIL OFL 1.1 */
 @font-face { font-family: "Tektur"; font-display: swap; src: url(data:font/woff;base64,d09GRgABAAAAAAWQABAAAAAABrQAAQFIAAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAAEpAAAABYAAAAWABEABkdQT1MAAAS8AAAAXwAAAJQk0ywDR1NVQgAABRwAAAA2AAAANpMVghZPUy8yAAAB3AAAAEgAAABgcyhPHlNUQVQAAAVUAAAAOgAAAEDzZ98gY21hcAAAAjwAAAA/AAAAVADCAXhnYXNwAAAEnAAAAAgAAAAIAAAAEGdseWYAAAKUAAAA5QAAAPZ4raGLaGVhZAAAAWwAAAA2AAAANiSljfRoaGVhAAABpAAAACAAAAAkBoYBa2htdHgAAAIkAAAAGAAAABgOcADvbG9jYQAAAoQAAAAOAAAADgDnAJdtYXhwAAABxAAAABgAAAAgAAkAEG5hbWUAAAN8AAABCgAAAgQwrVCHcG9zdAAABIgAAAATAAAAIP+fADJwcmVwAAACfAAAAAcAAAAHaAaMhQABAAAAAQFIztGRWV8PPPUAAgPoAAAAANukKtwAAAAA51AeMQAUAAACiAK8AAAABgACAAAAAAAAeJxjYGRgYH7x7woDA1MPgwgDC1MHAyMDKmADAGzeA/Z4nGNgZGBgYGPgZ2BiAAFGBjQAAAKXABp4nGNgYUpm/MLAysDA1MUUwcDA4A2hGeMYjBh1GFABIzLHMSUxl+EAgzdDJPOLf1cYGJhfgNWD1TAZMO1hYGBQYGAHACCNC/4CRAAeAn4AOAJuADgCjAA4AjQAFAKAABV4nE3LIRJAUAAG4Y/3giA6kK4Yo7ijgOB6vxnB2LKzYdGiYFA0r6sRvU6rmswWqy3hX7lz5cyR/f0+HsPeEDEAuAH/hbAEjQAAAAAAABoANABSAGMAewAAeJxjYGSwYGBgqmTaw8DDwFAsaCxoLGzMLKzMrCxoUdK/uuXY1ZZ1s5n2/LvFqPZv278+RoN/FxgYmMB6vJj2MDAzcDMwlCsKKqoKsiuKKgsqrmHU+neNcV7cvwMljFt+MCax/JsWN41pD0xPB1gPHwNDMESPuLK6MkSb2b9TjKs8quozv5QwHmB0YRRj+ffE49ejRyC9jAwiDAxMCkx7GNhBblQ2BVn14AwTzxmmsLS0v6tAKkQZGJiymfaA3JNoqsxsLAzyh7IoI1v4rOriquLqWeGXGF/9q2Js+yd2iQEAHCdEHwAAAHicfdC7LgQBGMXx31iXYCNq1ZQUZseKApVoERGhEMVexu6wa2R2huwreArP4Qk8klIyJmIV8hXfvzjnuxysetUQzC/jjZoDG95qnrPmveaG2EfN8780Cw581rxoI2h/c7BoJTipeUkzuKp5WTPo1ryuGTw6lnkylUsNDBVCbbG2XaFLQ0nVEw8KpVzoXC5zL9Gr9EdKhaFMbiK0Wc0pPJk40NLyUlVkIK2Upa5IT2asZWjq2dTURGtm19afzacSfanS2IXEQGmkI7cjEovtOXSkr2PscMa9PeO+klTXpjKPwhn/wJ1CJjMycSMW2RfZFbv9Z+a1VL/671ryk+dvxVmV0VjH6AuuekxqAAB4nGNgZgCD/3MYjBiwAAAqgwHRAAABAAH//wAPAAEAAAAMAAAAAAAAAAIAAQABAAUAAQAAeJx1jDEKgDAUQ9///UJxcPYITk6OTiJOjl7AwUnpIN6/0ipuBgKPkAQBSlp6dJzmhepYr0CNAcQIH6Wm7NsZ8ImyDcUjeJQmNzsGDMef0kZQjAJ5H1zOH1bkBm+ACiAAAAEAAAAKADIANAAEREZMVAAaY3lybAAkZ3JlawAkbGF0bgAkAAQAAAAA//8AAAAAAAAAAAAAAAB4nB3LuwmAMAAFwHtB/HQpHMHRAmaAQBZ3ANHmuhOxKzh/L2W20bMy7z6yiUUVlFQN35EjDy+hkQVXAAA=) format("woff"); }
