@@ -99,20 +99,50 @@ function startAccess() {
   $("#close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("mousedown", (e) => { if (e.target === dialog && e.clientX > dialog.offsetWidth) dialog.close(); });   // clic fuera
 
+  // Muestra un aviso en el recuadro; si se pasa un correo, añade un botón para reenviar la confirmación
+  const notify = (text, good, resend) => {
+    const box = $("#error");
+    box.className = good ? "msg" : "msg bad";
+    box.hidden = false;
+    box.replaceChildren(text);
+    if (resend) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "link";
+      b.textContent = "Reenviar correo";
+      b.style.marginLeft = ".5rem";
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        try { await api("/api/resend-verification", resend); b.replaceWith("Correo reenviado."); }
+        catch { b.disabled = false; }
+      });
+      box.append(" ", b);
+    }
+  };
+
   for (const form of document.querySelectorAll("form[data-api]")) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const button = form.querySelector("button");
+      const data = Object.fromEntries(new FormData(form));
       button.disabled = true;
       try {
-        await api(form.dataset.api, Object.fromEntries(new FormData(form)));
-        location.href = "/dashboard";
+        const res = await api(form.dataset.api, data);
+        if (res && res.verify) {                 // registro con verificación por correo
+          form.reset();
+          notify(`Te hemos enviado un correo a ${res.email}. Ábrelo para confirmar tu cuenta y luego entra.`, true, { email: res.email, name: "" });
+        } else {
+          location.href = "/dashboard";
+        }
       } catch (err) {
-        $("#error").textContent = err.message;
-        $("#error").hidden = false;
-        if (err.need_code) {
-          $("#code-field").hidden = false;
-          $("#code-field input").focus();
+        if (err.need_verify) {                   // login antes de confirmar el correo
+          notify(err.message, false, { name: data.name || "", email: "" });
+        } else {
+          notify(err.message, false);
+          if (err.need_code) {
+            $("#code-field").hidden = false;
+            $("#code-field input").focus();
+          }
         }
       } finally {
         button.disabled = false;
@@ -481,6 +511,7 @@ function userDetails(u, post) {
         row("Cuenta creada", dateTime(d.created_at)),
         row("Último uso del programa", d.last_seen ? `${dateTime(d.last_seen)}, versión ${d.app_version}` : "Nunca"),
         row("Última sesión web", d.ip ? `${device(d.agent)}, IP ${d.ip}` : "Ninguna abierta"),
+        row("Correo", d.verified === false ? badge("Sin confirmar", "warn") : badge("Confirmado", "ok")),
         row("Verificación en dos pasos", d.totp ? "Activada" : "Desactivada")),
       form("Guardar cambios", async (f) => {
         const ends = {};
@@ -496,6 +527,7 @@ function userDetails(u, post) {
         input("SID (vacío = que ponga uno nuevo)", { name: "sid", class: "key", value: d.sid || "", required: false, maxlength: 300, autocomplete: "off", spellcheck: "false" }),
         ...d.licenses.map((l) => input(`${l.product}: fecha de fin`, { name: "end" + l.product_id, type: "date", value: l.expires_at ? day(l.expires_at) : "", required: false })))),
       !u.admin ? h("div", { class: "row" },
+        d.verified === false ? action("Confirmar correo", "quiet", async () => { await post("verify"); return `${u.name}: correo confirmado a mano.`; }) : "",
         action("Contraseña nueva", "quiet", async () => {
           if (!confirm(`¿Cambiar la contraseña de ${u.email}? Se cerrarán sus sesiones y se quitará su verificación en dos pasos.`)) return;
           return `Contraseña nueva de ${u.email}: ${(await post("password")).password}  Pásasela ahora, no se vuelve a mostrar.`;
