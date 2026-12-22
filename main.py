@@ -648,6 +648,89 @@ def resend_verification():
     return jsonify(ok=True)
 
 
+def send_reset(user_id: int, email: str, lang: str = "es") -> None:
+    lang = "en" if lang == "en" else "es"
+    link = f"{public_base()}/restablecer/{sign_token(str(user_id), 'reset')}?lang={lang}"
+    if lang == "en":
+        subject = "Reset your password on " + APP_NAME
+        body = (f"We received a request to reset your {APP_NAME} password.\n\n"
+                f"Set a new password with this link (expires in 1 hour):\n\n{link}\n\n"
+                "If this wasn't you, ignore this message.\n")
+    else:
+        subject = "Restablece tu contraseña en " + APP_NAME
+        body = (f"Hemos recibido una solicitud para cambiar tu contraseña de {APP_NAME}.\n\n"
+                f"Pon una nueva con este enlace (caduca en 1 hora):\n\n{link}\n\n"
+                "Si no has sido tú, ignora este mensaje.\n")
+    try:
+        send_mail(email, subject, body)
+    except Exception:
+        log.exception("envío de reset a %s", email)
+
+
+@app.post("/api/forgot")
+def forgot_password():
+    ident = field("identity", 254).strip().lower()
+    who = f"forgot|{request.remote_addr}"
+    check_fails(who)
+    add_fail(who)
+    if ident and email_enabled():
+        with database() as db:
+            user = db.execute("SELECT id, email FROM krytp.users WHERE email = %s OR lower(name) = %s",
+                              (ident, ident)).fetchone()
+        if user:
+            send_reset(user["id"], user["email"], g.body.get("lang"))
+    return jsonify(ok=True)                           # no revelamos si la cuenta existe
+
+
+@app.get("/restablecer/<token>")
+def reset_page(token):
+    lang = "en" if request.args.get("lang") == "en" else "es"
+    valid = load_token(token, "reset", 3600) is not None
+    if lang == "en":
+        t = {"title": "New password", "lead": "Choose a new password for your account.",
+             "label": "New password (10 characters or more)", "btn": "Save password",
+             "bad_title": "Invalid link",
+             "bad": "The link has expired or is incorrect. Request a new one from the login page.",
+             "back": "Go to the portal"}
+    else:
+        t = {"title": "Nueva contraseña", "lead": "Elige una nueva contraseña para tu cuenta.",
+             "label": "Contraseña nueva (10 caracteres o más)", "btn": "Guardar contraseña",
+             "bad_title": "Enlace no válido",
+             "bad": "El enlace ha caducado o no es correcto. Pide otro desde la página de acceso.",
+             "back": "Ir al portal"}
+    head = (f"<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+            f"<title>{t['title']}</title><link rel=\"stylesheet\" href=\"/style.css\">"
+            "<script src=\"/dashboard.js\" defer></script></head>")
+    if not valid:
+        return (head + "<body class=\"public\"><canvas id=\"waves\" aria-hidden=\"true\"></canvas>"
+                "<main class=\"hero\" style=\"text-align:center;align-items:center\">"
+                f"<h1>{t['bad_title']}</h1><p class=\"lead\">{t['bad']}</p>"
+                f"<a class=\"button\" href=\"/\">{t['back']}</a></main></body></html>"), 400
+    return (head + "<body class=\"public reset\"><canvas id=\"waves\" aria-hidden=\"true\"></canvas>"
+            "<main class=\"hero\" style=\"align-items:center\">"
+            f"<h1>{t['title']}</h1><p class=\"lead\">{t['lead']}</p>"
+            "<p class=\"msg\" id=\"reset-msg\" role=\"status\" hidden></p>"
+            f"<form id=\"reset-form\" class=\"stack\" data-token=\"{token}\">"
+            f"<label>{t['label']}<input name=\"password\" type=\"password\" required minlength=\"10\" "
+            "maxlength=\"200\" autocomplete=\"new-password\" autofocus></label>"
+            f"<button>{t['btn']}</button></form>"
+            f"<p style=\"margin-top:1.25rem\"><a class=\"button quiet\" href=\"/\">{t['back']}</a></p>"
+            "</main></body></html>")
+
+
+@app.post("/api/reset")
+def reset_password():
+    user_id = load_token(field("token", 400), "reset", 3600)
+    if not user_id:
+        raise Bad("El enlace ha caducado o no es correcto. Pide otro desde la página de acceso.")
+    password = generate_password_hash(field_password())
+    with database() as db:
+        db.execute("UPDATE krytp.users SET password = %s WHERE id = %s", (password, int(user_id)))
+        db.execute("DELETE FROM krytp.sessions WHERE user_id = %s", (int(user_id),))
+    return jsonify(ok=True)
+
+
 @app.post("/api/logout")
 @need_user
 def logout():

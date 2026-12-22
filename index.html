@@ -35,7 +35,7 @@
       <label><span data-i18n="pass">Contraseña</span><input name="password" type="password" required autocomplete="current-password"></label>
       <label id="code-field" hidden><span data-i18n="code">Código de 6 dígitos</span><input name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label>
       <button data-i18n="btn_login">Iniciar sesión</button>
-      <small data-i18n="forgot">¿Has olvidado la contraseña? Pide una nueva en el Discord.</small>
+      <button type="button" class="link" id="forgot" data-i18n="forgot">¿Has olvidado la contraseña?</button>
     </form>
     <form id="register" class="stack" data-api="/api/register" hidden>
       <label><span data-i18n="l_key">Key</span><input name="key" class="key" required maxlength="64" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"></label>
@@ -43,6 +43,11 @@
       <label><span data-i18n="email">Email</span><input name="email" type="email" required maxlength="190" autocomplete="email"></label>
       <label><span data-i18n="pass_len">Contraseña (10 caracteres o más)</span><input name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password"></label>
       <button data-i18n="btn_register">Crear cuenta</button>
+    </form>
+    <form id="forgot-form" class="stack" hidden>
+      <label><span data-i18n="forgot_label">Tu usuario o email</span><input name="identity" required maxlength="254" autocomplete="username" autocapitalize="none"></label>
+      <button data-i18n="forgot_send">Enviar correo para cambiarla</button>
+      <button type="button" class="link" id="forgot-back" data-i18n="forgot_back">Volver</button>
     </form>
   </dialog>
 </body>

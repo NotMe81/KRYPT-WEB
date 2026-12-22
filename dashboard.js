@@ -150,6 +150,55 @@ function startAccess() {
       }
     });
   }
+
+  // ¿Has olvidado la contraseña? -> pedir correo de cambio
+  const sw = document.querySelector(".switch");
+  const forgotForm = $("#forgot-form");
+  const openForgot = (on) => {
+    $("#login").hidden = on;
+    $("#register").hidden = on;
+    if (forgotForm) forgotForm.hidden = !on;
+    if (sw) sw.hidden = on;
+    $("#error").hidden = true;
+    if (on && forgotForm) forgotForm.querySelector("input").focus();
+  };
+  const forgotBtn = $("#forgot");
+  if (forgotBtn) forgotBtn.addEventListener("click", () => openForgot(true));
+  const forgotBack = $("#forgot-back");
+  if (forgotBack) forgotBack.addEventListener("click", () => { openForgot(false); show("login"); });
+  if (forgotForm) forgotForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = forgotForm.querySelector("button");
+    btn.disabled = true;
+    try {
+      await api("/api/forgot", { identity: forgotForm.identity.value.trim(), lang: curLang() });
+      notify("Si esa cuenta existe, te hemos enviado un correo para cambiar la contraseña.", true);
+      forgotForm.reset();
+    } catch (err) {
+      notify(err.message, false);
+    }
+    btn.disabled = false;
+  });
+}
+
+// Página de restablecer contraseña (servida por el backend en /restablecer/<token>)
+function startReset() {
+  const form = $("#reset-form");
+  if (!form) return;
+  const msg = $("#reset-msg");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    try {
+      await api("/api/reset", { token: form.dataset.token, password: form.password.value, lang: curLang() });
+      form.hidden = true;
+      if (msg) { msg.className = "msg"; msg.hidden = false; msg.textContent = "Contraseña cambiada. Ya puedes iniciar sesión."; }
+    } catch (err) {
+      if (msg) { msg.className = "msg bad"; msg.hidden = false; msg.textContent = err.message; }
+      btn.disabled = false;
+    }
+  });
 }
 
 /* ---------- panel ---------- */
@@ -844,7 +893,10 @@ const PANEL_EN = {
   "Esa key ya se ha usado. Desactiva al usuario en su lugar.":"That key has already been used. Disable the user instead.",
   "Pon el nombre del producto.":"Enter the product name.",
   "Rellena la versión y los cambios.":"Fill in the version and the changes.",
-  "Correo reenviado.":"Email resent."
+  "Correo reenviado.":"Email resent.",
+  "Si esa cuenta existe, te hemos enviado un correo para cambiar la contraseña.":"If that account exists, we've sent you an email to change your password.",
+  "Contraseña cambiada. Ya puedes iniciar sesión.":"Password changed. You can now sign in.",
+  "El enlace ha caducado o no es correcto. Pide otro desde la página de acceso.":"The link has expired or is incorrect. Request a new one from the login page."
 };
 // reglas para frases con números/fechas (idempotentes)
 const PANEL_RULES = [
@@ -917,7 +969,8 @@ const I18N = {
     nojs: "Activa JavaScript para entrar.", portal: "Acceso al portal", close: "Cerrar",
     tab_login: "Iniciar sesión", tab_register: "Crear cuenta",
     user: "Usuario", pass: "Contraseña", code: "Código de 6 dígitos",
-    btn_login: "Iniciar sesión", forgot: "¿Has olvidado la contraseña? Pide una nueva en el Discord.",
+    btn_login: "Iniciar sesión", forgot: "¿Has olvidado la contraseña?",
+    forgot_label: "Tu usuario o email", forgot_send: "Enviar correo para cambiarla", forgot_back: "Volver",
     l_key: "Key", user_hint: "Letras, números, guiones y guiones bajos", email: "Email",
     pass_len: "Contraseña (10 caracteres o más)", btn_register: "Crear cuenta"
   },
@@ -926,7 +979,8 @@ const I18N = {
     nojs: "Enable JavaScript to enter.", portal: "Portal access", close: "Close",
     tab_login: "Log in", tab_register: "Create account",
     user: "Username", pass: "Password", code: "6-digit code",
-    btn_login: "Log in", forgot: "Forgot your password? Request a new one on Discord.",
+    btn_login: "Log in", forgot: "Forgot your password?",
+    forgot_label: "Your username or email", forgot_send: "Send email to change it", forgot_back: "Back",
     l_key: "Key", user_hint: "Letters, numbers, hyphens and underscores", email: "Email",
     pass_len: "Password (10 characters or more)", btn_register: "Create account"
   }
@@ -957,6 +1011,8 @@ function initLang() {
 }
 startWaves();
 initLang();
-if ($("#view")) startPanel(); else startAccess();
+if (document.body.classList.contains("reset")) startReset();
+else if ($("#view")) startPanel();
+else if ($("#access")) startAccess();
 startPanelI18n();
 startMascot();
