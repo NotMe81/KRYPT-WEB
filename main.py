@@ -546,7 +546,7 @@ def js():
 @app.post("/api/register")
 def register():
     name, email = field_identity()
-    key, sid, password = clean_key(field("key")), field_sid(), field_password()
+    key, password = clean_key(field("key")), field_password()
     with database() as db:          # si algo falla se deshace todo y la key sigue sin usar
         row = db.execute(FREE_KEY, (sha(key),)).fetchone() if key else None
         if not row:
@@ -554,7 +554,7 @@ def register():
         verified = 0 if email_enabled() else 1       # con correo configurado, hay que confirmar
         user = db.execute("""INSERT INTO krytp.users (name, email, password, sid, email_verified, created_at)
                              VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING id""",
-                          (name, email, generate_password_hash(password), sid, verified, now())).fetchone()
+                          (name, email, generate_password_hash(password), None, verified, now())).fetchone()
         if not user:
             raise Bad("Ese usuario o email ya tiene cuenta.")
         db.execute("UPDATE krytp.keys SET used_by = %s, used_at = %s WHERE id = %s", (user["id"], now(), row["id"]))
