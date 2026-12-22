@@ -733,6 +733,44 @@ function startMascot() {
     }
   })();
 }
+const I18N = {
+  es: {
+    lead: "Acceso solo con key.", open: "Acceso al portal", discord: "Unirte al Discord",
+    nojs: "Activa JavaScript para entrar.", portal: "Acceso al portal", close: "Cerrar",
+    tab_login: "Iniciar sesión", tab_register: "Crear cuenta",
+    user: "Usuario", pass: "Contraseña", code: "Código de 6 dígitos",
+    btn_login: "Iniciar sesión", forgot: "¿Has olvidado la contraseña? Pide una nueva en el Discord.",
+    l_key: "Key", user_hint: "Letras, números, guiones y guiones bajos", email: "Email",
+    pass_len: "Contraseña (10 caracteres o más)", btn_register: "Crear cuenta"
+  },
+  en: {
+    lead: "Key access only.", open: "Portal access", discord: "Join the Discord",
+    nojs: "Enable JavaScript to enter.", portal: "Portal access", close: "Close",
+    tab_login: "Log in", tab_register: "Create account",
+    user: "Username", pass: "Password", code: "6-digit code",
+    btn_login: "Log in", forgot: "Forgot your password? Request a new one on Discord.",
+    l_key: "Key", user_hint: "Letters, numbers, hyphens and underscores", email: "Email",
+    pass_len: "Password (10 characters or more)", btn_register: "Create account"
+  }
+};
+function applyLang(lang) {
+  const d = I18N[lang] || I18N.es;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (d[k] != null) el.textContent = d[k]; });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => { const k = el.getAttribute("data-i18n-title"); if (d[k] != null) el.title = d[k]; });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => { const k = el.getAttribute("data-i18n-aria"); if (d[k] != null) el.setAttribute("aria-label", d[k]); });
+  const sw = document.getElementById("lang");
+  if (sw) sw.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang));
+  try { localStorage.setItem("krytp_lang", lang); } catch (e) {}
+}
+function initLang() {
+  const sw = document.getElementById("lang");
+  let lang = "es";
+  try { lang = localStorage.getItem("krytp_lang") || "es"; } catch (e) {}
+  if (sw) sw.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => applyLang(b.getAttribute("data-lang"))));
+  applyLang(lang);
+}
 startWaves();
+initLang();
 if ($("#view")) startPanel(); else startAccess();
 startMascot();
