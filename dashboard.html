@@ -3,182 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project KRYPT | Dashboard</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Krypt | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="dashboard-body">
-    <div class="nebula-bg"></div>
-    
-    <div class="app-container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="logo">
-                    <span class="logo-icon">K</span>
-                    <span class="logo-text">KRYPT</span>
-                </div>
-            </div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-section">
-                    <p class="nav-label">MAIN MENU</p>
-                    <a href="#" class="nav-item active" data-target="view-dashboard">
-                        <i class="fa-solid fa-gauge"></i> Dashboard
-                    </a>
-                    <a href="#" class="nav-item" data-target="view-products">
-                        <i class="fa-solid fa-box-open"></i> Products
-                    </a>
-                    <a href="#" class="nav-item" data-target="view-download">
-                        <i class="fa-solid fa-download"></i> Download
-                    </a>
-                </div>
-
-                <div class="nav-section">
-                    <p class="nav-label">SUPPORT</p>
-                    <a href="#" class="nav-item" data-target="view-help">
-                        <i class="fa-solid fa-circle-question"></i> Help
-                    </a>
-                    <a href="#" class="nav-item" data-target="view-tos">
-                        <i class="fa-solid fa-file-contract"></i> Terms of Service
-                    </a>
-                </div>
-            </nav>
-
-            <div class="sidebar-footer">
-                <div class="user-profile">
-                    <div class="avatar">U</div>
-                    <div class="user-info">
-                        <span class="username" id="user-display">Loading...</span>
-                        <span class="user-status">Premium Member</span>
-                    </div>
-                </div>
-                <button id="btn-logout" class="logout-btn">
-                    <i class="fa-solid fa-right-from-bracket"></i> Logout
-                </button>
-            </div>
-        </aside>
-
-        <!-- Main Content Area -->
-        <main class="main-content">
-            <!-- View: Dashboard -->
-            <section id="view-dashboard" class="content-view active">
-                <div class="header-area">
-                    <h1>Welcome back, <span class="highlight">User</span></h1>
-                    <p>Manage your access and payload status from here.</p>
-                </div>
-                <div class="dashboard-grid">
-                    <div class="stat-card">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <h3>Security Status</h3>
-                        <p class="status-value online">Undetected</p>
-                    </div>
-                    <div class="stat-card">
-                        <i class="fa-solid fa-clock"></i>
-                        <h3>Subscription</h3>
-                        <p class="status-value" id="sub-expiry">Calculating...</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- View: Products -->
-            <section id="view-products" class="content-view">
-                <div class="header-area">
-                    <h1>Products</h1>
-                    <p>Expand your arsenal with our premium tools.</p>
-                </div>
-                <div class="products-list">
-                    <div class="product-card">
-                        <div class="product-info">
-                            <div class="product-icon">A</div>
-                            <div>
-                                <h3>Anomix Boss</h3>
-                                <p>Full access to the main payload</p>
-                            </div>
-                        </div>
-                        <div class="product-meta">
-                            <span class="badge-online">Online</span>
-                            <span class="price">€15.00</span>
-                        </div>
-                        <button class="btn-purchase">Purchase</button>
-                    </div>
-                    <div class="product-card locked">
-                        <div class="product-info">
-                            <div class="product-icon">S</div>
-                            <div>
-                                <h3>Sentry Guard</h3>
-                                <p>Advanced security bypass</p>
-                            </div>
-                        </div>
-                        <div class="product-meta">
-                            <span class="badge-update">Updating</span>
-                            <span class="price">€20.00</span>
-                        </div>
-                        <button class="btn-purchase disabled">Locked</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- View: Download -->
-            <section id="view-download" class="content-view">
-                <div class="header-area">
-                    <h1>Download Loader</h1>
-                    <p>Get the latest version of the KRYPT Loader.</p>
-                </div>
-                <div class="download-container">
-                    <div class="subscription-card">
-                        <div class="sub-header">
-                            <i class="fa-solid fa-crown"></i>
-                            <h3>Active Subscription</h3>
-                        </div>
-                        <div class="sub-details">
-                            <p><strong>Plan:</strong> Lifetime Access</p>
-                            <p><strong>Expires:</strong> <span id="expiry-date">2027-01-01</span></p>
-                        </div>
-                        <div class="install-command">
-                            <p>Install via PowerShell:</p>
-                            <div class="command-box">
-                                <code>iex (new-object net.webclient).downloadstring('https://krypt.sh/get')</code>
-                                <button class="btn-copy" onclick="copyCommand()">Copy</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- View: Help -->
-            <section id="view-help" class="content-view">
-                <div class="header-area">
-                    <h1>Help & Common Issues</h1>
-                    <p>Quick solutions to the most frequent problems.</p>
-                </div>
-                <div class="help-list">
-                    <div class="help-item">
-                        <span class="category-tag software">Software</span>
-                        <div class="help-text">
-                            <strong>Missing vcruntime140.dll</strong>
-                            <p>Please install the latest Visual C++ Redistributable x64 from Microsoft.</p>
-                        </div>
-                    </div>
-                    <div class="help-item">
-                        <span class="category-tag website">Website</span>
-                        <div class="help-text">
-                            <strong>Login loop or 403 Error</strong>
-                            <p>Clear your browser cookies and ensure your invite key is still valid.</p>
-                        </div>
-                    </div>
-                    <div class="help-item">
-                        <span class="category-tag software">Software</span>
-                        <div class="help-text">
-                            <strong>Game crashes on launch</strong>
-                            <p>Ensure you are using the correct build of the loader for your game version.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
+    <div class="sidebar">
+        <div class="logo">KRYPT</div>
+        <nav>
+            <a href="#" class="active">Dashboard</a>
+            <a href="#">Account</a>
+            {% if role == 'admin' %}
+                <a href="#" class="admin-link">Key Generator</a>
+            {% endif %}
+            <a href="/logout" class="logout-link">Logout</a>
+        </nav>
+        <div class="user-info">
+            <p>{{ email }}</p>
+            <span class="role-badge">{{ role }}</span>
+        </div>
     </div>
-    <script src="dashboard.js"></script>
+
+    <main class="main-content">
+        <header>
+            <h2>Account Settings</h2>
+            <p>Manage your profile and security preferences.</p>
+        </header>
+
+        <section class="content-grid">
+            <div class="glass-card">
+                <h3>Active Sessions</h3>
+                <div class="session-list">
+                    <div class="session-item">
+                        <div class="session-info">
+                            <strong>Chrome - Windows 11</strong>
+                            <span>IP: 192.168.1.1 | Dec 22, 2026</span>
+                        </div>
+                        <span class="status-active">Active</span>
+                    </div>
+                    <!-- Más sesiones aquí -->
+                </div>
+                <button class="btn-action">Sign out all other sessions</button>
+            </div>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
 </body>
 </html>
