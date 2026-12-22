@@ -714,7 +714,18 @@ function startMascot() {
     el.style.transition = "none"; el.style.transform = `translate(${x}px, ${y}px)`;
   }
   (async () => {
-    await wait(900);
+    await wait(500);
+    // arranca sentado en el columpio
+    body.className = "m-body swingsit"; el.classList.add("away");
+    seat.appendChild(body); swing.classList.add("go");
+    await wait(4000);
+    swing.classList.remove("go"); await wait(750);
+    const rs = seat.getBoundingClientRect();
+    el.appendChild(body); el.classList.remove("away"); body.className = "m-body";
+    x = rs.left + rs.width / 2 - S / 2; y = rs.top - S + 30;
+    el.style.transition = "none"; el.style.transform = `translate(${x}px, ${y}px)`;
+    await wait(60);
+    await walkTo(rs.left - 50, H() - S - 40, 1200); // se baja del columpio
     const acts = [wander, wander, spin, cartwheel, taunt, climb, wander, pee, useSwing, wander];
     while (document.body.contains(el)) {
       try { await acts[Math.floor(Math.random() * acts.length)](); } catch (e) {}
