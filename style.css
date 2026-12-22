@@ -80,12 +80,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .panel { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); }
 .panel aside { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 1.6rem 1rem 1rem; border-right: 1px solid var(--line); background: #0d0a16; z-index: 1; }
 .panel aside .brand { padding: 0 .6rem 1.75rem; }
-.panel aside .brand .mark { transform-origin: 50% 0; animation: krytp-swing 2.6s ease-in-out infinite; will-change: transform; cursor: pointer; }
-.panel aside .brand .mark:hover { animation-duration: 1.1s; }
-@keyframes krytp-swing {
-  0%, 100% { transform: rotate(-13deg); }
-  50% { transform: rotate(13deg); }
-}
 @media (prefers-reduced-motion: reduce) { .panel aside .brand .mark { animation: none; } }
 .panel aside nav, #admin-nav { display: flex; flex-direction: column; gap: .2rem; }
 .panel aside nav a { display: flex; align-items: center; gap: .7rem; padding: .6rem .75rem; border-radius: 9px; color: var(--soft); text-decoration: none; font-weight: 600; }
@@ -115,6 +109,34 @@ summary { cursor: pointer; font-weight: 600; }
 
 /* ondas: siempre detrás del contenido */
 #waves { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .15; }
+
+/* ---------- mascota molona + columpio ---------- */
+#mascot { position: fixed; left: 0; top: 0; z-index: 70; width: 90px; height: 90px; pointer-events: none; will-change: transform; }
+#mascot .m-body { display: block; width: 90px; height: 90px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--accent); box-shadow: 0 0 16px #8a5bffaa, 0 6px 18px #000b; transform: scaleX(var(--f, 1)); }
+#mascot .m-body.spin { animation: m-spin .85s ease-in-out; }
+#mascot .m-body.roll { animation: m-spin .5s linear infinite; }
+#mascot .m-body.sit { animation: m-bob .5s ease-in-out infinite; }
+#mascot .m-body.taunt { animation: m-taunt 1.2s ease-in-out; }
+@keyframes m-spin { from { transform: scaleX(var(--f,1)) rotate(0); } to { transform: scaleX(var(--f,1)) rotate(360deg); } }
+@keyframes m-bob { 0%,100% { transform: scaleX(var(--f,1)) translateY(0); } 50% { transform: scaleX(var(--f,1)) translateY(-6px); } }
+@keyframes m-taunt {
+  0%,100% { transform: scaleX(var(--f,1)) scale(1) rotate(0); }
+  25% { transform: scaleX(var(--f,1)) scale(1.2) rotate(-7deg); }
+  50% { transform: scaleX(var(--f,1)) scale(1.2) rotate(7deg); }
+  75% { transform: scaleX(var(--f,1)) scale(1.12) rotate(-4deg); }
+}
+#mascot.pee::after { content: ""; position: absolute; left: 52%; top: 70%; width: 4px; height: 0; border-radius: 3px;
+  background: linear-gradient(#f6e27c, #e6c23f); box-shadow: 0 0 7px #f6e27caa; transform-origin: top; animation: m-pee 1.7s ease-in; }
+@keyframes m-pee { 0% { height: 0; opacity: 0; } 12% { opacity: 1; } 70% { height: 30px; opacity: 1; } 100% { height: 30px; opacity: 0; } }
+
+#swing { position: fixed; top: 0; left: 85%; width: 70px; height: 164px; z-index: 69; pointer-events: none; transform-origin: 50% 0; }
+#swing .rope { position: absolute; top: 0; width: 2px; height: 148px; background: linear-gradient(#b9a2ff, #5b2be0); opacity: .75; }
+#swing .rope.l { left: 11px; } #swing .rope.r { right: 11px; }
+#swing .seat { position: absolute; top: 144px; left: 0; width: 70px; height: 12px; border-radius: 4px; background: var(--violet); box-shadow: 0 0 10px #8a5bff99; }
+#swing.go { animation: swing-go 2.4s ease-in-out infinite; }
+@keyframes swing-go { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+@media (prefers-reduced-motion: reduce) { #mascot, #swing { display: none; } }
 .public #waves { opacity: .34; }
 .hero h1, .hero .lead { text-shadow: 0 0 6px var(--bg), 0 0 14px var(--bg), 0 0 14px var(--bg); }
 
