@@ -280,13 +280,21 @@ def load_token(token: str, kind: str, max_age: int) -> str | None:
     return parts[1] if now() - int(parts[2]) <= max_age else None
 
 
-def send_verification(user_id: int, email: str) -> bool:
-    link = f"{public_base()}/verificar/{sign_token(str(user_id), 'verify')}"
+def send_verification(user_id: int, email: str, lang: str = "es") -> bool:
+    lang = "en" if lang == "en" else "es"
+    link = f"{public_base()}/verificar/{sign_token(str(user_id), 'verify')}?lang={lang}"
+    if lang == "en":
+        subject = "Confirm your email on " + APP_NAME
+        body = (f"Thanks for signing up to {APP_NAME}.\n\n"
+                f"Confirm your email by opening this link (expires in 24 hours):\n\n{link}\n\n"
+                "If this wasn't you, ignore this message.\n")
+    else:
+        subject = "Confirma tu correo en " + APP_NAME
+        body = (f"Gracias por registrarte en {APP_NAME}.\n\n"
+                f"Confirma tu correo abriendo este enlace (caduca en 24 horas):\n\n{link}\n\n"
+                "Si no has sido tú, ignora este mensaje.\n")
     try:
-        send_mail(email, "Confirma tu correo en " + APP_NAME,
-                  f"Gracias por registrarte en {APP_NAME}.\n\n"
-                  f"Confirma tu correo abriendo este enlace (caduca en 24 horas):\n\n{link}\n\n"
-                  "Si no has sido tú, ignora este mensaje.\n")
+        send_mail(email, subject, body)
         with database() as db:
             db.execute("UPDATE krytp.users SET verify_sent_at = %s WHERE id = %s", (now(), user_id))
         return True
@@ -561,7 +569,7 @@ def register():
         grant(db, user["id"], row["product_id"], row["plan"], add=False)
         audit(db, f"{name} ({email}) crea su cuenta con una key de {row['product']}, {PLANS[row['plan']][0]}")
     if not verified:                                 # fuera de la transacción: un fallo de correo no deshace la cuenta
-        send_verification(user["id"], email)
+        send_verification(user["id"], email, g.body.get("lang"))
         return jsonify(verify=True, email=email)
     return start_session(user["id"])
 
@@ -607,15 +615,23 @@ def verify_email(token):
         with database() as db:
             ok = bool(db.execute("UPDATE krytp.users SET email_verified = 1, verify_sent_at = NULL "
                                  "WHERE id = %s RETURNING id", (int(user_id),)).fetchone())
-    title = "Correo confirmado" if ok else "Enlace no válido"
-    text = ("Ya puedes entrar en tu cuenta." if ok
-            else "El enlace ha caducado o no es correcto. Pide otro desde la página de acceso.")
-    page = ("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">"
+    lang = "en" if request.args.get("lang") == "en" else "es"
+    if lang == "en":
+        title = "Email confirmed" if ok else "Invalid link"
+        text = ("You can now sign in to your account." if ok
+                else "The link has expired or is incorrect. Request a new one from the login page.")
+        button = "Go to the portal"
+    else:
+        title = "Correo confirmado" if ok else "Enlace no válido"
+        text = ("Ya puedes entrar en tu cuenta." if ok
+                else "El enlace ha caducado o no es correcto. Pide otro desde la página de acceso.")
+        button = "Ir al portal"
+    page = (f"<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
             f"<title>{title}</title><link rel=\"stylesheet\" href=\"/style.css\"></head>"
             "<body class=\"public\"><main class=\"hero\" style=\"text-align:center;align-items:center\">"
             f"<h1>{title}</h1><p class=\"lead\">{text}</p>"
-            "<a class=\"button\" href=\"/\">Ir al portal</a></main></body></html>")
+            f"<a class=\"button\" href=\"/\">{button}</a></main></body></html>")
     return page, (200 if ok else 400)
 
 
@@ -628,7 +644,7 @@ def resend_verification():
                              WHERE email_verified = 0 AND (email = %s OR lower(name) = %s)""",
                           (email, name)).fetchone()
     if user and (not user["verify_sent_at"] or now() - user["verify_sent_at"] > 120):
-        send_verification(user["id"], user["email"])
+        send_verification(user["id"], user["email"], g.body.get("lang"))
     return jsonify(ok=True)
 
 

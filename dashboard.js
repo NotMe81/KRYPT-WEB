@@ -113,7 +113,7 @@ function startAccess() {
       b.style.marginLeft = ".5rem";
       b.addEventListener("click", async () => {
         b.disabled = true;
-        try { await api("/api/resend-verification", resend); b.replaceWith("Correo reenviado."); }
+        try { await api("/api/resend-verification", { ...resend, lang: curLang() }); b.replaceWith("Correo reenviado."); }
         catch { b.disabled = false; }
       });
       box.append(" ", b);
@@ -125,6 +125,7 @@ function startAccess() {
       e.preventDefault();
       const button = form.querySelector("button");
       const data = Object.fromEntries(new FormData(form));
+      data.lang = curLang();
       button.disabled = true;
       try {
         const res = await api(form.dataset.api, data);
@@ -812,7 +813,38 @@ const PANEL_EN = {
   "1 licencia en tu cuenta.":"1 license on your account.","1 usuario":"1 user","Ningún usuario coincide.":"No user matches.",
   "Era permanente":"Was permanent","Tus días están congelados":"Your days are frozen","Canjea otra key para renovar":"Redeem another key to renew",
   "Buscar por usuario o email":"Search by user or email","Buscar usuario":"Search user","Mensual":"Monthly","Anual":"Annual",
-  "Admin":"Admin","Ninguna abierta":"None open"
+  "Admin":"Admin","Ninguna abierta":"None open",
+  "Datos no válidos.":"Invalid data.",
+  "La contraseña debe tener al menos 10 caracteres.":"The password must be at least 10 characters.",
+  "Usuario: de 3 a 20 letras, números, guiones o guiones bajos.":"Username: 3 to 20 letters, numbers, hyphens or underscores.",
+  "Ese email no parece completo.":"That email doesn't look complete.",
+  "Ese SID no es válido. Abre cmd, escribe whoami /user y copia el que empieza por S-1-5-21.":"That SID isn't valid. Open cmd, type whoami /user and copy the one starting with S-1-5-21.",
+  "Ese SID no es el de tu cuenta. Si has formateado, pide al administrador por Discord que lo resetee.":"That SID isn't your account's. If you reinstalled, ask the admin on Discord to reset it.",
+  "Ese plan no existe.":"That plan doesn't exist.",
+  "Elige un producto. Si no hay ninguno, añádelo en Productos.":"Choose a product. If there are none, add it in Products.",
+  "Demasiados intentos. Espera 15 minutos.":"Too many attempts. Wait 15 minutes.",
+  "Vuelve a entrar en tu cuenta.":"Please sign in again.",
+  "No tienes permiso.":"You don't have permission.",
+  "Esa key no existe o ya se ha usado.":"That key doesn't exist or has already been used.",
+  "Ese usuario o email ya tiene cuenta.":"That username or email already has an account.",
+  "Usuario o contraseña incorrectos.":"Incorrect username or password.",
+  "Confirma tu correo antes de entrar. Mira tu bandeja y el spam.":"Confirm your email before signing in. Check your inbox and spam.",
+  "Escribe el código de tu app de autenticación.":"Enter the code from your authenticator app.",
+  "Código incorrecto.":"Incorrect code.",
+  "La contraseña actual no es correcta.":"The current password is incorrect.",
+  "Todavía no tienes ninguna key.":"You don't have any key yet.",
+  "Esa imagen no es válida.":"That image isn't valid.",
+  "Ya la tienes activada.":"You already have it enabled.",
+  "Esa fecha no es válida.":"That date isn't valid.",
+  "No puedes quitarte a ti mismo el administrador.":"You can't remove your own admin role.",
+  "Otro usuario ya tiene ese nombre o email.":"Another user already has that name or email.",
+  "La contraseña de un administrador se cambia desde su cuenta.":"An admin's password is changed from their own account.",
+  "No se puede borrar a un administrador.":"An admin can't be deleted.",
+  "Cantidad: entre 1 y 50.":"Amount: between 1 and 50.",
+  "Esa key ya se ha usado. Desactiva al usuario en su lugar.":"That key has already been used. Disable the user instead.",
+  "Pon el nombre del producto.":"Enter the product name.",
+  "Rellena la versión y los cambios.":"Fill in the version and the changes.",
+  "Correo reenviado.":"Email resent."
 };
 // reglas para frases con números/fechas (idempotentes)
 const PANEL_RULES = [
@@ -833,7 +865,9 @@ const PANEL_RULES = [
   [/ en Windows/g," on Windows"],[/ en Android/g," on Android"],[/ en iPhone/g," on iPhone"],
   [/ en macOS/g," on macOS"],[/ en Linux/g," on Linux"],[/ en otro sistema/g," on another system"],
   [/: fecha de fin/g,": end date"],[/\bMensual\b/g,"Monthly"],[/\bAnual\b/g,"Annual"],
-  [/ congelados/g," frozen"]
+  [/ congelados/g," frozen"],
+  [/^Tu licencia de (.+) ya es permanente\. Guarda esa key para otra cuenta\.$/,"Your $1 license is already permanent. Save that key for another account."],
+  [/^Te hemos enviado un correo a (.+)\. Ábrelo para confirmar tu cuenta y luego entra\.$/,"We've sent an email to $1. Open it to confirm your account and then sign in."]
 ];
 const SKIP_TAGS = { INPUT:1, TEXTAREA:1, CODE:1, SCRIPT:1, STYLE:1, SELECT:1, OPTION:1 };
 function enText(s) {
@@ -865,12 +899,11 @@ function translateEN(root) {
   for (const tn of nodes) enTextNode(tn);
   for (const el of root.querySelectorAll ? root.querySelectorAll("[placeholder],[aria-label],[title]") : []) enAttrs(el);
 }
+function curLang() { try { return localStorage.getItem("krytp_lang") || "es"; } catch (e) { return "es"; } }
 function startPanelI18n() {
-  let lang = "es"; try { lang = localStorage.getItem("krytp_lang") || "es"; } catch (e) {}
-  if (lang !== "en") return;
-  const run = () => translateEN(document.body);
-  run();
+  if (curLang() === "en") translateEN(document.body);
   const obs = new MutationObserver((muts) => {
+    if (curLang() !== "en") return;
     for (const m of muts) {
       if (m.type === "characterData") enTextNode(m.target);
       for (const node of m.addedNodes) translateEN(node);
@@ -907,6 +940,7 @@ function applyLang(lang) {
   const sw = document.getElementById("lang");
   if (sw) sw.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang));
   try { localStorage.setItem("krytp_lang", lang); } catch (e) {}
+  if (lang === "en") translateEN(document.body);
 }
 function initLang() {
   const sw = document.getElementById("lang");
