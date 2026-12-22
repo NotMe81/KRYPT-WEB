@@ -37,6 +37,8 @@ import struct
 import sys
 import time
 import unicodedata
+import urllib.error
+import urllib.request
 from functools import wraps
 from pathlib import Path
 
@@ -189,10 +191,47 @@ def audit(db, text: str) -> None:
 # ---------- correo y verificación ----------
 
 def email_enabled() -> bool:
+    sender = os.environ.get("MAIL_FROM") or os.environ.get("SMTP_USER")
+    if os.environ.get("BREVO_API_KEY") and sender:
+        return True
     return all(os.environ.get(k) for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"))
 
 
+def _sender() -> tuple[str, str]:
+    """Saca (nombre, email) de MAIL_FROM, que puede ser 'KRYTP <x@y.com>' o solo 'x@y.com'."""
+    raw = (os.environ.get("MAIL_FROM") or os.environ.get("SMTP_USER") or "").strip()
+    m = re.match(r"^\s*(.*?)\s*<([^>]+)>\s*$", raw)
+    if m:
+        return (m.group(1).strip() or APP_NAME), m.group(2).strip()
+    return APP_NAME, raw
+
+
 def send_mail(to: str, subject: str, body: str) -> None:
+    # Render (y muchos PaaS) bloquean el puerto SMTP, así que si hay API key de Brevo
+    # mandamos por su API HTTPS (puerto 443). Si no, se cae al SMTP de siempre (local/otros hosts).
+    api_key = os.environ.get("BREVO_API_KEY")
+    if api_key:
+        name, email = _sender()
+        payload = json.dumps({
+            "sender": {"name": name, "email": email},
+            "to": [{"email": to}],
+            "subject": subject,
+            "textContent": body,
+        }).encode()
+        req = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=payload,
+            headers={"api-key": api_key, "content-type": "application/json", "accept": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                resp.read()
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:300]
+            raise RuntimeError(f"Brevo API {e.code}: {detail}") from e
+        return
+
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = os.environ.get("MAIL_FROM") or os.environ["SMTP_USER"]
