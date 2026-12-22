@@ -80,6 +80,17 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .panel { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); }
 .panel aside { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 1.6rem 1rem 1rem; border-right: 1px solid var(--line); background: #0d0a16; z-index: 1; }
 .panel aside .brand { padding: 0 .6rem 1.75rem; }
+.panel aside .brand .mark { position: relative; z-index: 1; animation: krytp-logo 3.8s ease-in-out infinite; will-change: transform; cursor: pointer; }
+.panel aside .brand .mark:hover { animation-duration: 1.3s; }
+@keyframes krytp-logo {
+  0%, 52% { transform: translate(0, 0) rotate(0) scale(1); }
+  62% { transform: translate(-2px, -8px) rotate(-10deg) scale(1.12); }
+  73% { transform: translate(-3px, -16px) rotate(8deg) scale(1.3); }
+  85% { transform: translate(-1px, -7px) rotate(360deg) scale(1.1); }
+  95% { transform: translate(0, 0) rotate(360deg) scale(1); }
+  100% { transform: translate(0, 0) rotate(360deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .panel aside .brand .mark { animation: none; } }
 .panel aside nav, #admin-nav { display: flex; flex-direction: column; gap: .2rem; }
 .panel aside nav a { display: flex; align-items: center; gap: .7rem; padding: .6rem .75rem; border-radius: 9px; color: var(--soft); text-decoration: none; font-weight: 600; }
 .panel aside nav a:hover { color: var(--ink); background: #1a142b; }
@@ -108,24 +119,6 @@ summary { cursor: pointer; font-weight: 600; }
 
 /* ondas: siempre detrás del contenido */
 #waves { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .15; }
-
-/* Logo KRYTP vagando por el fondo: detrás de todo, tenue y difuminado, sin tapar nada. */
-body::after {
-  content: "K"; position: fixed; left: 0; top: 0; z-index: 0; pointer-events: none;
-  display: grid; place-items: center; width: 8rem; height: 8rem;
-  border-radius: 50% 50% 50% 1.1rem; background: var(--violet); color: #fff;
-  font: 500 4rem/1 Tektur, sans-serif; opacity: .06; filter: blur(2px);
-  animation: krytp-drift 34s ease-in-out infinite; will-change: transform;
-}
-@keyframes krytp-drift {
-  0%   { transform: translate(6vw, 12vh) rotate(0deg); }
-  20%  { transform: translate(78vw, 8vh) rotate(60deg); }
-  40%  { transform: translate(85vw, 70vh) rotate(150deg); }
-  60%  { transform: translate(35vw, 82vh) rotate(220deg); }
-  80%  { transform: translate(10vw, 55vh) rotate(310deg); }
-  100% { transform: translate(6vw, 12vh) rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
 .public #waves { opacity: .34; }
 .hero h1, .hero .lead { text-shadow: 0 0 6px var(--bg), 0 0 14px var(--bg), 0 0 14px var(--bg); }
 
