@@ -6,12 +6,12 @@
     <title>Project KRYPT | Portal</title>
     <style>
         :root {
-            --bg-color: #050508;
+            --bg-color: #030305;
             --accent-color: #bc13fe;
             --accent-glow: rgba(188, 19, 254, 0.6);
             --text-main: #e0e0e0;
-            --text-dim: #888;
-            --panel-bg: rgba(10, 10, 15, 0.9);
+            --text-dim: #777;
+            --panel-bg: rgba(8, 8, 12, 0.98);
         }
 
         body, html {
@@ -19,13 +19,13 @@
             padding: 0;
             width: 100%;
             height: 100%;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Inter', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
             overflow: hidden;
         }
 
-        /* FONDO EXÓTICO: Nebulosa Animada */
+        /* FONDO EXÓTICO: Nebulosa Dinámica */
         .exotic-bg {
             position: fixed;
             top: 0;
@@ -33,9 +33,9 @@
             width: 100%;
             height: 100%;
             z-index: -1;
-            background: linear-gradient(45deg, #050508, #1a0b2e, #050508, #2e0b2e);
+            background: linear-gradient(135deg, #050508, #1a0b2e, #2e0b2e, #050508);
             background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
+            animation: nebulaMove 12s ease infinite;
         }
 
         .nebula-overlay {
@@ -49,24 +49,24 @@
             mix-blend-mode: screen;
         }
 
-        .noise {
+        .noise-filter {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            opacity: 0.05;
+            opacity: 0.07;
             pointer-events: none;
             background-image: url('https://grainy-gradients.vercel.app/noise.svg');
         }
 
-        @keyframes gradientBG {
+        @keyframes nebulaMove {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
         }
 
-        /* Landing Content */
+        /* LANDING - Contenido que desaparece */
         .landing-container {
             display: flex;
             flex-direction: column;
@@ -74,7 +74,7 @@
             justify-content: center;
             height: 100vh;
             text-align: center;
-            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
             opacity: 1;
             transform: scale(1);
             visibility: visible;
@@ -82,7 +82,7 @@
 
         .landing-container.hidden {
             opacity: 0;
-            transform: scale(0.95);
+            transform: scale(0.9);
             visibility: hidden;
             pointer-events: none;
         }
@@ -93,7 +93,7 @@
             letter-spacing: 12px;
             margin-bottom: 1rem;
             text-transform: uppercase;
-            text-shadow: 0 0 20px var(--accent-glow);
+            text-shadow: 0 0 30px var(--accent-glow);
         }
 
         .subtitle {
@@ -129,22 +129,22 @@
             transform: translateY(-2px);
         }
 
-        /* Panel de Autenticación (Telón) */
+        /* PANEL DE AUTENTICACIÓN - El telón */
         .auth-panel {
             position: fixed;
             top: 0;
-            right: -450px;
+            right: -450px; /* Escondido */
             width: 400px;
             height: 100%;
             background: var(--panel-bg);
-            backdrop-filter: blur(20px);
+            backdrop-filter: blur(25px);
             border-left: 2px solid var(--accent-color);
-            box-shadow: -20px 0 50px rgba(0, 0, 0, 0.9), -2px 0 20px var(--accent-glow);
+            box-shadow: -20px 0 60px rgba(0, 0, 0, 0.9), -2px 0 20px var(--accent-glow);
             transition: right 0.7s cubic-bezier(0.16, 1, 0.3, 1);
             z-index: 100;
             display: flex;
             flex-direction: column;
-            padding: 50px 40px;
+            padding: 60px 40px;
             box-sizing: border-box;
         }
 
@@ -159,6 +159,7 @@
             border-bottom: 1px solid #222;
             padding-bottom: 15px;
             text-align: center;
+            text-transform: uppercase;
         }
 
         .form-group {
@@ -168,7 +169,7 @@
         }
 
         .form-group label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--text-dim);
             margin-bottom: 8px;
             text-transform: uppercase;
@@ -226,12 +227,12 @@
 
     <div class="exotic-bg">
         <div class="nebula-overlay"></div>
-        <div class="noise"></div>
+        <div class="noise-filter"></div>
     </div>
 
     <div class="landing-container" id="landing">
         <h1>Project KRYPT</h1>
-        <p class="subtitle">Sistemas de acceso avanzado y despliegue de payloads. <br>Entrada restringida solo para agentes verificados.</p>
+        <p class="subtitle">Sistema de acceso avanzado y despliegue de payloads. <br>Entrada restringida solo para agentes verificados.</p>
         <div class="btn-group">
             <a href="https://discord.gg/tu-invitacion" target="_blank" class="btn">Join Discord</a>
             <button class="btn" onclick="openPortal()">Acceso Portal</button>
@@ -240,13 +241,13 @@
 
     <div class="auth-panel" id="authPanel">
         <div id="loginForm">
-            <h2>WELCOME BACK</h2>
+            <h2>Welcome Back</h2>
             <div class="form-group">
-                <label>USUARIO</label>
+                <label>Usuario</label>
                 <input type="text" id="loginUser" placeholder="Username">
             </div>
             <div class="form-group">
-                <label>CONTRASEÑA</label>
+                <label>Contraseña</label>
                 <input type="password" id="loginPass" placeholder="••••••••">
             </div>
             <button class="auth-btn" onclick="handleLogin()">Ingresar</button>
@@ -254,17 +255,17 @@
         </div>
 
         <div id="regForm" style="display: none;">
-            <h2>REGISTRO</h2>
+            <h2>Registro</h2>
             <div class="form-group">
-                <label>LLAVE DE INVITACIÓN</label>
+                <label>Llave de Invitación</label>
                 <input type="text" id="regKey" placeholder="XXXX-XXXX-XXXX">
             </div>
             <div class="form-group">
-                <label>USUARIO</label>
+                <label>Usuario</label>
                 <input type="text" id="regUser" placeholder="Username">
             </div>
             <div class="form-group">
-                <label>CONTRASEÑA</label>
+                <label>Contraseña</label>
                 <input type="password" id="regPass" placeholder="••••••••">
             </div>
             <button class="auth-btn" onclick="handleRegister()">Crear Cuenta</button>
@@ -276,9 +277,9 @@
         const API_URL = "https://tu-backend-railway.app"; 
 
         function openPortal() {
-            // Desaparece el contenido central
+            // 1. Desaparece la landing inmediatamente
             document.getElementById('landing').classList.add('hidden');
-            // Desliza el panel lateral
+            // 2. Desliza el panel desde la derecha
             document.getElementById('authPanel').classList.add('active');
         }
 
