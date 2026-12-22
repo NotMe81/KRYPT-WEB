@@ -674,29 +674,30 @@ function startMascot() {
     return wait(ms);
   }
   const flash = (cls, ms) => { body.classList.add(cls); return wait(ms).then(() => body.classList.remove(cls)); };
-  const wander = () => moveTo(rnd(0, W()), rnd(0, H()), rnd(1800, 3400));
-  const spin = () => flash("spin", 850);
-  const taunt = () => flash("taunt", 1200);
+  async function walkTo(nx, ny, ms) { body.classList.add("walk"); await moveTo(nx, ny, ms); body.classList.remove("walk"); }
+  const wander = () => walkTo(rnd(0, W()), rnd(0, H()), rnd(1800, 3400));
+  const spin = () => flash("spin", 800);
+  const taunt = () => flash("taunt", 1100);
   async function cartwheel() {
     const nx = x < W() / 2 ? W() - S - 20 : 20;
-    body.classList.add("roll"); await moveTo(nx, y, 1500); body.classList.remove("roll");
+    body.classList.add("roll"); await moveTo(nx, y, 1400); body.classList.remove("roll");
   }
-  async function climb() { await moveTo(rnd(16, 170), rnd(130, H() * 0.6), 1600); await flash("sit", 1400); }
+  async function climb() { await walkTo(rnd(16, 170), rnd(130, H() * 0.6), 1600); await flash("sit", 1400); }
   async function pee() {
-    await moveTo(rnd(W() * 0.3, W() * 0.7), H() - S - 2, 1500);
+    await walkTo(rnd(W() * 0.3, W() * 0.7), H() - S - 2, 1500);
     el.classList.add("pee"); await wait(1700); el.classList.remove("pee");
   }
   async function useSwing() {
     const r = seat.getBoundingClientRect();
-    await moveTo(r.left + r.width / 2 - S / 2, r.top - S + 16, 1500);
+    await walkTo(r.left + r.width / 2 - S / 2, r.top - S + 16, 1500);
+    body.className = "m-body"; el.classList.add("away");
     seat.appendChild(body);
-    body.style.cssText = "position:absolute;left:50%;bottom:8px;transform:translateX(-50%)";
     swing.classList.add("go");
     await wait(4200);
     swing.classList.remove("go");
     await wait(600);
     const r2 = seat.getBoundingClientRect();
-    el.appendChild(body); body.style.cssText = "";
+    el.appendChild(body); el.classList.remove("away");
     x = r2.left + r2.width / 2 - S / 2; y = r2.top - S + 16;
     el.style.transition = "none"; el.style.transform = `translate(${x}px, ${y}px)`;
   }
