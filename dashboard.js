@@ -733,6 +733,151 @@ function startMascot() {
     }
   })();
 }
+/* ---------- traducción del panel (capa sobre el texto, no toca la lógica) ---------- */
+const PANEL_EN = {
+  "Menú principal":"Main menu","Inicio":"Home","Productos":"Products","Descargas":"Downloads",
+  "Novedades":"What's new","Soporte":"Support","Ayuda":"Help","Términos":"Terms","Administrador":"Admin",
+  "Usuarios":"Users","Licencias":"Licenses","Registro":"Log","Ajustes":"Settings","Cerrar sesión":"Log out",
+  "Cargando":"Loading","Menú de usuario":"User menu","Avisos":"Notifications","Principal":"Main",
+  "No hay conexión con el servidor. Inténtalo de nuevo.":"No connection to the server. Please try again.",
+  "Algo ha fallado. Inténtalo de nuevo.":"Something went wrong. Please try again.",
+  "Activa":"Active","Caducada":"Expired","Desactivada":"Disabled","En mantenimiento":"Under maintenance",
+  "Reenviar correo":"Resend email","Correo reenviado.":"Email resent.","Rol":"Role","Guardar SID":"Save SID",
+  "SID guardado. Ya puedes abrir el programa con tu key.":"SID saved. You can now open the software with your key.",
+  "No coincide":"Doesn't match",
+  "El programa se ha abierto en otro Windows. Si has formateado, avisa al administrador por Discord.":"The software was opened on another Windows. If you reinstalled, let the admin know on Discord.",
+  "Si formateas, avisa al administrador por Discord.":"If you reinstall, let the admin know on Discord.",
+  "Mostrar key":"Show key","Mis licencias":"My licenses","Canjea una key para activar tu primer producto.":"Redeem a key to activate your first product.",
+  "Canjear key":"Redeem key","Canjear":"Redeem","Mi suscripción":"My subscription","Sin caducidad":"No expiry",
+  "No hace falta renovar":"No renewal needed","¿Necesitas una key?":"Need a key?","Check on Discord":"Check on Discord",
+  "Tu licencia está desactivada. Escribe al administrador por Discord.":"Your license is disabled. Message the admin on Discord.",
+  "Para renovar":"To renew","Canjea otra key":"Redeem another key","Te quedan":"You have left","Sin límite":"Unlimited",
+  "Renovación":"Renewal","No hace falta":"Not needed","Te queda":"You have left","Estamos mejorándolo":"We're improving it",
+  "No pierdes días":"You don't lose days","Tienes que renovar el":"You need to renew on","Caducó el":"Expired on",
+  "Perfil":"Profile","Suscripción":"Subscription","Seguridad":"Security","Sesiones":"Sessions",
+  "Ajustes de la cuenta":"Account settings","Tu perfil, tu suscripción y la seguridad.":"Your profile, subscription and security.",
+  "Tu perfil":"Your profile","Tu foto y tu nombre en KRYTP.":"Your photo and name on KRYTP.",
+  "Pulsa la foto para cambiarla. PNG, JPG o WebP.":"Click the photo to change it. PNG, JPG or WebP.",
+  "Cambiar foto":"Change photo","No se puede abrir esa imagen. Usa PNG, JPG o WebP.":"Can't open that image. Use PNG, JPG or WebP.",
+  "Foto cambiada.":"Photo changed.","Nombre":"Name","Descripción":"Description","Añadir producto":"Add product",
+  "Lo verán todos los usuarios.":"All users will see it.","Todo lo que ofrece KRYTP.":"Everything KRYTP offers.",
+  "Próximamente":"Coming soon","Aquí verás los productos de KRYTP en cuanto estén listos.":"You'll see KRYTP's products here as soon as they're ready.",
+  "Disponible":"Available","No disponible":"Not available","Desactivar para todos":"Disable for everyone",
+  "Activar para todos":"Enable for everyone","Eliminar":"Delete","Editar":"Edit","Guardar":"Save",
+  "Guardar cambios":"Save changes","Borrar":"Delete","El resumen de tu cuenta.":"Your account summary.",
+  "El programa y cómo activarlo.":"The software and how to activate it.","Necesitas una licencia activa para descargar.":"You need an active license to download.",
+  "Instalador para Windows":"Windows installer","Descargar":"Download","Disponible pronto":"Available soon",
+  "Cómo instalarlo":"How to install it","Descarga el instalador y ábrelo.":"Download the installer and open it.",
+  "Copia tu key desde Inicio.":"Copy your key from Home.","Pégala la primera vez que abras el programa.":"Paste it the first time you open the software.",
+  "Lo que cambia en cada actualización de KRYTP.":"What changes in each KRYTP update.","Publicar novedad":"Publish update",
+  "Publicar":"Publish","Versión":"Version","Cambios, uno por línea":"Changes, one per line","Novedad publicada.":"Update published.",
+  "Novedad actualizada.":"Update updated.","Novedad borrada.":"Update deleted.","Todavía no hay novedades.":"No updates yet.",
+  "Tu foto, tu nombre y los datos de tu cuenta.":"Your photo, name and account details.","Datos de la cuenta":"Account details",
+  "Para entrar y para avisarte.":"To sign in and to notify you.","Email":"Email","Cuenta creada":"Account created",
+  "Tu licencia y el tiempo que te queda.":"Your license and remaining time.","Cómo entras en tu cuenta.":"How you sign in.",
+  "Cambiar contraseña":"Change password","Contraseña cambiada. Hemos cerrado las demás sesiones.":"Password changed. We've closed your other sessions.",
+  "Contraseña actual":"Current password","Contraseña nueva (10 caracteres o más)":"New password (10 characters or more)",
+  "Dónde has entrado con tu cuenta.":"Where you've signed in.","Sesiones abiertas":"Open sessions","Cerrar las demás":"Close the others",
+  "Hemos cerrado las demás sesiones.":"We've closed your other sessions.","Este dispositivo":"This device",
+  "Lo que más se pregunta.":"Frequently asked questions.","He formateado o cambiado de PC":"I reinstalled or changed PC",
+  "Pide al administrador por Discord que resetee tu SID. Después, pon el nuevo en Inicio y abre el programa con tu key de siempre: no la pierdes.":"Ask the admin on Discord to reset your SID. Then enter the new one in Home and open the software with your usual key: you don't lose it.",
+  "¿Funciona sin internet?":"Does it work offline?","No. El programa necesita conexión para comprobar tu licencia cada vez que lo abres.":"No. The software needs a connection to check your license each time you open it.",
+  "Mi key no funciona en el programa":"My key doesn't work in the software",
+  "Tiene que estar en tu cuenta: la que usaste al registrarte ya lo está, y las demás se canjean en Ajustes, Suscripción.":"It must be on your account: the one you used to sign up already is, and the rest are redeemed in Settings, Subscription.",
+  "Me sale que el SID no coincide":"It says the SID doesn't match",
+  "Tu licencia está ligada a otro Windows. Si has formateado, pide al administrador por Discord que resetee tu SID.":"Your license is tied to another Windows. If you reinstalled, ask the admin on Discord to reset your SID.",
+  "Las condiciones de uso de KRYTP.":"KRYTP's terms of use.","Quién presta el servicio":"Who provides the service",
+  "Tu licencia":"Your license","Puedes usar KRYTP durante el tiempo de tu plan y en un equipo. Es personal: no se puede revender ni compartir.":"You can use KRYTP for the duration of your plan on one device. It's personal: it can't be resold or shared.",
+  "Qué datos guardamos":"What data we store","Devoluciones":"Refunds",
+  "Pulsa un plan para activar ese producto desde hoy. Sustituye al tiempo que tuviera.":"Click a plan to activate that product from today. It replaces any remaining time.",
+  "Crea keys para repartir o vender. Hace falta una para crear cuenta, y cada una sirve una vez.":"Create keys to share or sell. One is needed to create an account, and each works once.",
+  "Las últimas 200 acciones.":"The last 200 actions.","Todavía no hay nada.":"Nothing here yet.",
+  "Verificación en dos pasos":"Two-step verification","Pide un código de tu móvil al entrar.":"Asks for a code from your phone when signing in.",
+  "Activada":"Enabled","Desactivar":"Disable","Verificación en dos pasos desactivada.":"Two-step verification disabled.",
+  "Necesitas una app de autenticación.":"You need an authenticator app.","Configurar":"Set up","ábrela directamente":"open it directly",
+  "Activar":"Enable","Verificación en dos pasos activada.":"Two-step verification enabled.","Código de 6 dígitos":"6-digit code",
+  "Navegador":"Browser","otro sistema":"another system","Otro SID":"Other SID","Resetear SID":"Reset SID",
+  "No lo tiene":"Doesn't have it","Para activarle una licencia, añade antes un producto en Productos.":"To activate a license for them, add a product in Products first.",
+  "Ver y editar todo":"View and edit everything","Ninguna":"None","Último uso del programa":"Last software use","Nunca":"Never",
+  "Última sesión web":"Last web session","Ninguna abierta":"None open","Correo":"Email","Sin confirmar":"Unconfirmed",
+  "Confirmado":"Confirmed","Confirmar correo":"Confirm email","Contraseña nueva":"New password","Borrar usuario":"Delete user",
+  "SID (vacío = que ponga uno nuevo)":"SID (empty = ask for a new one)","Usuario":"User","Crear keys":"Create keys",
+  "Cada key es de un producto. Añade antes el primero.":"Each key is for one product. Add the first one first.",
+  "Cada key sirve solo para el producto que elijas.":"Each key works only for the product you choose.",
+  "Producto":"Product","Duración":"Duration","Cantidad":"Amount","Usada":"Used","Copiar":"Copy","Key copiada.":"Key copied.",
+  "Key borrada.":"Key deleted.","Todavía no hay ninguna.":"None yet.","No tienes avisos.":"You have no notifications.",
+  "Falta tu SID":"Your SID is missing","Ponlo para poder abrir el programa":"Enter it to open the software",
+  "Tu SID no coincide":"Your SID doesn't match","Si has formateado, avisa por Discord":"If you reinstalled, report on Discord",
+  "y copia el SID.":"and copy the SID.","No tienes ninguna licencia en tu cuenta.":"You have no licenses on your account.",
+  "1 licencia en tu cuenta.":"1 license on your account.","1 usuario":"1 user","Ningún usuario coincide.":"No user matches.",
+  "Era permanente":"Was permanent","Tus días están congelados":"Your days are frozen","Canjea otra key para renovar":"Redeem another key to renew",
+  "Buscar por usuario o email":"Search by user or email","Buscar usuario":"Search user","Mensual":"Monthly","Anual":"Annual",
+  "Admin":"Admin","Ninguna abierta":"None open"
+};
+// reglas para frases con números/fechas (idempotentes)
+const PANEL_RULES = [
+  [/^Hola, /,"Hi, "],
+  [/\b1 día\b/g,"1 day"],[/(\d+) días/g,"$1 days"],[/ congelados/g," frozen"],
+  [/Caducó el /g,"Expired on "],[/Caduca el /g,"Expires on "],[/Terminaba el /g,"Ended on "],
+  [/renueva el /g,"renew on "],[/Renueva antes del /g,"Renew before "],[/creada el /g,"created on "],
+  [/canjeada el /g,"redeemed on "],[/usada por /g,"used by "],[/, hasta el /g,", until "],
+  [/versión /g,"version "],[/^Quedan /,"Left: "],[/^Queda /,"Left: "],
+  [/(\d+) licencias en tu cuenta\./,"$1 licenses on your account."],
+  [/^(\d+) de (\d+) usuarios$/,"$1 of $2 users"],[/^(\d+) usuarios$/,"$1 users"],
+  [/^1 usuario lo tiene$/,"1 user has it"],[/^(\d+) usuarios lo tienen$/,"$1 users have it"],
+  [/^Key creada: /,"Key created: "],[/^(\d+) keys creadas\.$/,"$1 keys created."],
+  [/^Novedad /,"Update "],[/ está a punto de acabar$/," is about to end"],
+  [/ ha caducado$/," has expired"],[/ en mantenimiento$/," under maintenance"],
+  [/^Abre cmd, escribe $/,"Open cmd, type "],[/^Añade esta clave en tu app, o $/,"Add this key in your app, or "],
+  [/^ desde el móvil\.$/," from your phone."],
+  [/ en Windows/g," on Windows"],[/ en Android/g," on Android"],[/ en iPhone/g," on iPhone"],
+  [/ en macOS/g," on macOS"],[/ en Linux/g," on Linux"],[/ en otro sistema/g," on another system"],
+  [/: fecha de fin/g,": end date"],[/\bMensual\b/g,"Monthly"],[/\bAnual\b/g,"Annual"],
+  [/ congelados/g," frozen"]
+];
+const SKIP_TAGS = { INPUT:1, TEXTAREA:1, CODE:1, SCRIPT:1, STYLE:1, SELECT:1, OPTION:1 };
+function enText(s) {
+  const key = s.trim();
+  if (!key) return null;
+  if (PANEL_EN[key] != null) return s.replace(key, PANEL_EN[key]);
+  let out = key, changed = false;
+  for (const [re, to] of PANEL_RULES) { const nx = out.replace(re, to); if (nx !== out) { out = nx; changed = true; } }
+  return changed ? s.replace(key, out) : null;
+}
+function enTextNode(n) {
+  if (!n.parentNode || SKIP_TAGS[n.parentNode.nodeName]) return;
+  const t = enText(n.nodeValue);
+  if (t != null && t !== n.nodeValue) n.nodeValue = t;
+}
+function enAttrs(el) {
+  for (const a of ["placeholder", "aria-label", "title"]) {
+    if (el.hasAttribute && el.hasAttribute(a)) { const v = el.getAttribute(a), t = enText(v); if (t != null && t !== v) el.setAttribute(a, t); }
+  }
+}
+function translateEN(root) {
+  if (!root) return;
+  if (root.nodeType === 3) { enTextNode(root); return; }
+  if (root.nodeType !== 1) return;
+  if (root.nodeName && SKIP_TAGS[root.nodeName]) { enAttrs(root); return; }
+  enAttrs(root);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; let n; while (n = walker.nextNode()) nodes.push(n);
+  for (const tn of nodes) enTextNode(tn);
+  for (const el of root.querySelectorAll ? root.querySelectorAll("[placeholder],[aria-label],[title]") : []) enAttrs(el);
+}
+function startPanelI18n() {
+  let lang = "es"; try { lang = localStorage.getItem("krytp_lang") || "es"; } catch (e) {}
+  if (lang !== "en") return;
+  const run = () => translateEN(document.body);
+  run();
+  const obs = new MutationObserver((muts) => {
+    for (const m of muts) {
+      if (m.type === "characterData") enTextNode(m.target);
+      for (const node of m.addedNodes) translateEN(node);
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+}
 const I18N = {
   es: {
     lead: "Acceso solo con key.", open: "Acceso al portal", discord: "Unirte al Discord",
@@ -767,10 +912,17 @@ function initLang() {
   const sw = document.getElementById("lang");
   let lang = "es";
   try { lang = localStorage.getItem("krytp_lang") || "es"; } catch (e) {}
-  if (sw) sw.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => applyLang(b.getAttribute("data-lang"))));
+  if (sw) sw.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
+    const l = b.getAttribute("data-lang");
+    if (document.getElementById("view")) {                 // en el panel: guarda y recarga
+      try { localStorage.setItem("krytp_lang", l); } catch (e) {}
+      location.reload();
+    } else applyLang(l);
+  }));
   applyLang(lang);
 }
 startWaves();
 initLang();
 if ($("#view")) startPanel(); else startAccess();
+startPanelI18n();
 startMascot();
